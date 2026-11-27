@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Магниттик талаа — Интерактивдүү СРС</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #060B18;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .glass-light {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .slide-panel {
+      display: none;
+      animation: slideFade 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide-panel.active {
+      display: flex;
+    }
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #38BDF8;
+    }
+    .sim-canvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#060B18] text-slate-100 selection:bg-sky-500/30">
+
+  <!-- Top Minimal Presentation Header -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <i data-lucide="magnet" class="w-4 h-4 text-white"></i>
+        </div>
+        <span class="text-sm sm:text-base font-bold tracking-tight truncate">Магниттик талаа</span>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-500/15 text-sky-300 border border-sky-500/25">
+          Интерактивдүү СРС
+        </span>
+      </div>
+
+      <!-- Progress & Slide Counter -->
+      <div class="flex items-center gap-3 shrink-0">
+        <span id="slideCounterText" class="text-xs font-semibold text-slate-300 tabular-nums">1 / 6</span>
+        <button id="btnToggleFullscreen" type="button" title="Толук экран"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <!-- Thin Progress Line -->
+    <div class="h-0.5 bg-slate-800 w-full">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 transition-all duration-300" style="width: 16.66%"></div>
+    </div>
+  </header>
+
+  <!-- Slides Container -->
+  <main class="flex-1 flex flex-col max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
+
+    <!-- ==================== SLIDE 1: COVER ==================== -->
+    <section id="slide-0" class="slide-panel active flex-1 flex-col relative rounded-3xl overflow-hidden border border-slate-800/90 min-h-[540px]">
+      <canvas id="canvasCover" class="sim-canvas absolute inset-0"></canvas>
+      <div class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6 py-12 bg-gradient-to-b from-slate-950/35 via-slate-950/55 to-slate-950/85">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wide uppercase mb-5">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+          Физика • Интерактивдүү СРС
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-[1.08] drop-shadow-sm">
+          МАГНИТТИК ТАЛАА
+        </h1>
+        <p class="mt-4 text-sm sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+          Күч сызыктары, оң кол эрежеси, Лоренц күчү, электромагниттик индукция жана Жердин магнитосферасы — жандуу симуляторлор менен.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button id="btnStartPres" type="button"
+            class="px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all flex items-center gap-2">
+            <span>Презентацияны баштоо</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl w-full text-left">
+          <div class="glass-light rounded-xl p-3">
+            <div class="text-xs text-sky-400 font-semibold">2-барак</div>
+            <div class="text-xs text-slate-200 mt-0.5">Диполь жана компас</div>
+          </div>
+          <div class="glass-light rounded-xl p-3">
+            <div class="text-xs text-indigo-400 font-semibold">3-барак</div>
+            <div class="text-xs text-slate-200 mt-0.5">Ток жана оң кол</div>
+          </div>
+          <div class="glass-light rounded-xl p-3">
+            <div class="text-xs text-rose-400 font-semibold">4-барак</div>
+            <div class="text-xs text-slate-200 mt-0.5">Лоренц күчү</div>
+          </div>
+          <div class="glass-light rounded-xl p-3">
+            <div class="text-xs text-amber-400 font-semibold">5–6-барак</div>
+            <div class="text-xs text-slate-200 mt-0.5">Фарадей &amp; Жер</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: BAR MAGNET & COMPASS FIELD ==================== -->
+    <section id="slide-1" class="slide-panel flex-1 flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold text-sky-400 uppercase tracking-wider">2-барак • Негизги түшүнүк</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Магниттик талаа жана күч сызыктары</h2>
+        </div>
+        <span class="text-xs text-slate-400">Магнитти чычкан же манжа менен жылдырып көрүңүз</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <!-- Interactive Canvas -->
+        <div class="lg:col-span-8 glass rounded-2xl overflow-hidden flex flex-col min-h-[360px] sm:min-h-[430px]">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Симулятор: Туруктуу магнит жана компас торчосу</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btnFlipMagnet" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-sky-300 transition-colors">
+                N ↔ S алмаштыруу
+              </button>
+              <button id="btnToggleLines" type="button"
+                class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-xs font-medium text-sky-200 transition-colors">
+                Сызыктар: Күйүк
+              </button>
+              <button id="btnResetMagnet" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 transition-colors">
+                Борборго
+              </button>
+            </div>
+          </div>
+          <div class="relative flex-1 bg-[#080E1E]">
+            <canvas id="canvasMagnet" class="sim-canvas cursor-grab active:cursor-grabbing"></canvas>
+          </div>
+        </div>
+
+        <!-- Theory & Properties -->
+        <div class="lg:col-span-4 flex flex-col gap-3.5">
+          <div class="glass rounded-2xl p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-sky-300 mb-2 flex items-center gap-2">
+              <i data-lucide="compass" class="w-4 h-4"></i>
+              Магниттик талаа деген эмне?
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Магниттик талаа — кыймылдагы электр заряддарынын жана туруктуу магниттердин айланасында пайда болуп, башка кыймылдагы заряддарга күч менен аракет этүүчү материянын өзгөчө түрү.
+            </p>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white">Негизги касиеттери</h3>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <li class="flex gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-rose-500/20 text-rose-300 font-bold text-xs flex items-center justify-center shrink-0">N</span>
+                <span>Күч сызыктары түндүк уюлдан (<strong class="text-rose-300">N</strong>) чыгып, түштүк уюлга (<strong class="text-sky-300">S</strong>) кирет.</span>
+              </li>
+              <li class="flex gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-sky-500/20 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0">○</span>
+                <span>Сызыктар дайыма <strong>туюк</strong> (башы жана аягы жок) — мындай талаа <em>куюндуу талаа</em> деп аталат.</span>
+              </li>
+              <li class="flex gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0">B</span>
+                <span>Талаанын күч мүнөздөмөсү — <strong>магниттик индукция вектору B</strong>. Өлчөө бирдиги: <strong>Тесла (Тл)</strong>.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="glass-light rounded-2xl p-4 mt-auto">
+            <div class="text-xs text-slate-400">Уюлдардын өз ара аракети</div>
+            <div class="mt-2 flex items-center justify-between text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300">N ←→ N (Түртүлөт)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">N →← S (Тартылат)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: WIRE & RIGHT-HAND RULE ==================== -->
+    <section id="slide-2" class="slide-panel flex-1 flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">3-барак • Эрстед тажрыйбасы</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Тогу бар өткөргүчтүн магниттик талаасы</h2>
+        </div>
+        <span class="text-xs text-slate-400">Ток күчүн өзгөртүп, талаанын багытын байкаңыз</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <!-- Simulator -->
+        <div class="lg:col-span-8 glass rounded-2xl overflow-hidden flex flex-col min-h-[360px] sm:min-h-[430px]">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900/60">
+            <span class="text-xs font-medium text-slate-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+              Симулятор: Түз өткөргүчтүн айланасындагы талаа
+            </span>
+            <span id="wireDirectionBadge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300">
+              Ток: Жогору ↑
+            </span>
+          </div>
+          <div class="relative flex-1 bg-[#080E1E]">
+            <canvas id="canvasWire" class="sim-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Controls & Formula -->
+        <div class="lg:col-span-4 flex flex-col gap-3.5">
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="text-sm font-bold text-indigo-300">Башкаруу панели</h3>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300">Ток күчү (I)</span>
+                <span id="valCurrent" class="font-bold text-sky-300 tabular-nums">+10 А</span>
+              </div>
+              <input id="sliderCurrent" type="range" min="-25" max="25" step="1" value="10" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                <span>-25 А (Төмөн ↓)</span>
+                <span>0</span>
+                <span>+25 А (Жогору ↑)</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300">Өткөргүчтөн аралык (r)</span>
+                <span id="valDistance" class="font-bold text-emerald-300 tabular-nums">5 см</span>
+              </div>
+              <input id="sliderDistance" type="range" min="1" max="15" step="0.5" value="5" class="w-full" />
+            </div>
+
+            <!-- Live Readout -->
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-slate-400">Чекиттеги индукция (B)</div>
+                <div id="valWireB" class="text-xl font-bold text-white tabular-nums mt-0.5">40.0 мкТл</div>
+              </div>
+              <div class="text-right font-mono text-xs text-sky-300 bg-sky-500/10 px-2.5 py-1.5 rounded-lg border border-sky-500/20">
+                B = μ₀I / (2πr)
+              </div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 mt-auto">
+            <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
+              <i data-lucide="hand" class="w-4 h-4 text-amber-400"></i>
+              Оң кол эрежеси
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Эгерде оң колдун <strong>баш бармагын</strong> токтун багыты боюнча багыттасак, анда өткөргүчтү орогон <strong>төрт манжа</strong> магниттик индукция сызыктарынын багытын көрсөтөт.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: LORENTZ FORCE ==================== -->
+    <section id="slide-3" class="slide-panel flex-1 flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold text-rose-400 uppercase tracking-wider">4-барак • Заряддын кыймылы</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Лоренц күчү жана циклотрон симулятору</h2>
+        </div>
+        <span class="text-xs text-slate-400">Зарядды тандап, талаага бөлүкчө атып көрүңүз</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <!-- Simulator -->
+        <div class="lg:col-span-8 glass rounded-2xl overflow-hidden flex flex-col min-h-[360px] sm:min-h-[430px]">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
+            <span class="text-xs font-medium text-slate-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+              Симулятор: Бир тектүү талаадагы заряддын траекториясы
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button id="btnFireParticle" type="button"
+                class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold transition-colors">
+                Бөлүкчө атуу
+              </button>
+              <button id="btnClearParticles" type="button"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors">
+                Тазалоо
+              </button>
+            </div>
+          </div>
+          <div class="relative flex-1 bg-[#080E1E]">
+            <canvas id="canvasLorentz" class="sim-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="lg:col-span-4 flex flex-col gap-3.5">
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="text-sm font-bold text-rose-300">Параметрлер</h3>
+
+            <!-- Particle Charge Selector -->
+            <div>
+              <div class="text-xs text-slate-300 mb-1.5">Бөлүкчөнүн заряды (q)</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-charge="1" class="charge-btn px-2 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 border border-rose-500/50 text-rose-200">
+                  +q (Протон)
+                </button>
+                <button type="button" data-charge="-1" class="charge-btn px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+                  -q (Электрон)
+                </button>
+                <button type="button" data-charge="0" class="charge-btn px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+                  0 (Нейтрон)
+                </button>
+              </div>
+            </div>
+
+            <!-- Velocity -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Баштапкы ылдамдык (v)</span>
+                <span id="valLorentzV" class="font-bold text-sky-300 tabular-nums">4.0</span>
+              </div>
+              <input id="sliderLorentzV" type="range" min="2" max="7" step="0.5" value="4" class="w-full" />
+            </div>
+
+            <!-- Magnetic Field B -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Талаа индукциясы (B)</span>
+                <span id="valLorentzB" class="font-bold text-indigo-300 tabular-nums">1.2 Тл</span>
+              </div>
+              <input id="sliderLorentzB" type="range" min="0.4" max="2.5" step="0.1" value="1.2" class="w-full" />
+            </div>
+
+            <!-- Field Direction -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-300">Талаа багыты:</span>
+              <button id="btnToggleBDir" type="button"
+                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300">
+                ⊗ Экрандын ичине
+              </button>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 mt-auto space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">Лоренц күчүнүн формуласы</span>
+              <span class="font-mono text-xs text-rose-300 bg-rose-500/15 px-2 py-0.5 rounded-md">F = |q|·v·B·sin(α)</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Лоренц күчү дайыма ылдамдыкка перпендикуляр болгондуктан, ал жумуш аткарбайт — болгону бөлүкчөнүн <strong>кыймыл багытын буруп</strong>, айлана боюнча айлантат (<span class="font-mono text-sky-300">R = mv / |q|B</span>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: FARADAY INDUCTION ==================== -->
+    <section id="slide-4" class="slide-panel flex-1 flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider">5-барак • Фарадей мыйзамы</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Электромагниттик индукция симулятору</h2>
+        </div>
+        <span class="text-xs text-slate-400">Магнитти катушканын ичине жылдырыңыз же «Авто-кыймылды» күйгүзүңүз</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <!-- Simulator -->
+        <div class="lg:col-span-8 glass rounded-2xl overflow-hidden flex flex-col min-h-[360px] sm:min-h-[430px]">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
+            <span class="text-xs font-medium text-slate-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              Симулятор: Катушка, гальванометр жана лампа
+            </span>
+            <button id="btnAutoFaraday" type="button"
+              class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-200 text-xs font-semibold hover:bg-amber-500/30 transition-colors">
+              Авто-кыймыл: Күйүк
+            </button>
+          </div>
+          <div class="relative flex-1 bg-[#080E1E]">
+            <canvas id="canvasFaraday" class="sim-canvas cursor-ew-resize"></canvas>
+          </div>
+        </div>
+
+        <!-- Controls & Formula -->
+        <div class="lg:col-span-4 flex flex-col gap-3.5">
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="text-sm font-bold text-amber-300">Катушканын жөндөөсү</h3>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300">Оромдордун саны (N)</span>
+                <span id="valCoilTurns" class="font-bold text-amber-300 tabular-nums">50 ором</span>
+              </div>
+              <input id="sliderCoilTurns" type="range" min="15" max="100" step="5" value="50" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300">Авто-кыймыл ылдамдыгы</span>
+                <span id="valAutoSpeed" class="font-bold text-sky-300 tabular-nums">1.0x</span>
+              </div>
+              <input id="sliderAutoSpeed" type="range" min="0.4" max="2.4" step="0.2" value="1.0" class="w-full" />
+            </div>
+
+            <!-- Live EMF Meter -->
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-slate-400">Индукция ЭКК (ε)</div>
+                <div id="valEmf" class="text-xl font-bold text-amber-300 tabular-nums mt-0.5">0.0 В</div>
+              </div>
+              <div class="font-mono text-xs text-amber-300 bg-amber-500/10 px-2.5 py-1.5 rounded-lg border border-amber-500/20">
+                ε = -N · ΔΦ/Δt
+              </div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 mt-auto">
+            <h3 class="text-sm font-bold text-white mb-2">Фарадей–Ленц мыйзамы</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Туюк контур аркылуу өткөн <strong>магниттик агым (Φ)</strong> өзгөргөндө гана электр тогу пайда болот. Магнит кыймылдабай турса — лампа өчөт; канчалык <strong>тез</strong> кыймылдаса, ток ошончолук күчтүү!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: EARTH MAGNETOSPHERE + APPS + QUIZ ==================== -->
+    <section id="slide-5" class="slide-panel flex-1 flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">6-барак • Жаратылыш жана техника</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Жердин магнитосферасы жана колдонулушу</h2>
+        </div>
+        <span class="text-xs text-slate-400">Күн шамалынан коргонуу жана заманбап технологиялар</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <!-- Earth Magnetosphere Animated Visual -->
+        <div class="lg:col-span-7 glass rounded-2xl overflow-hidden flex flex-col min-h-[300px] sm:min-h-[360px]">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+            <span class="text-xs font-medium text-slate-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Жердин магниттик калканы жана Күн шамалы
+            </span>
+            <button id="btnSolarStorm" type="button"
+              class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-semibold hover:bg-amber-500/30 transition-colors">
+              Күн бороону: Кадимки
+            </button>
+          </div>
+          <div class="relative flex-1 bg-[#050914]">
+            <canvas id="canvasEarth" class="sim-canvas"></canvas>
+          </div>
+          <!-- 4 Tech Cards under Earth -->
+          <div class="p-3 bg-slate-900/70 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/60">
+              <div class="text-xs font-bold text-sky-300">МРТ аппарат</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">1.5–3 Тл медициналык сканер</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/60">
+              <div class="text-xs font-bold text-indigo-300">Маглев поезди</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Магниттик левитация (600 км/с)</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/60">
+              <div class="text-xs font-bold text-emerald-300">Генераторлор</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">ГЭСтерде ток өндүрүү</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/60">
+              <div class="text-xs font-bold text-amber-300">Электромобиль</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Ампер күчү менен кыймыл</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini Interactive Quiz for Audience -->
+        <div class="lg:col-span-5 glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+                Билимди текшерүү (Мини-тест)
+              </h3>
+              <span id="quizScore" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-xs font-semibold">0 / 3</span>
+            </div>
+
+            <div id="quizContainer" class="space-y-3">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Көңүл бурганыңыздар үчүн рахмат!</span>
+            <button id="btnResetQuiz" type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition-colors">
+              Кайра баштоо
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Slide Navigation Bar -->
+  <footer class="sticky bottom-0 z-30 glass border-t border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <button id="btnPrev" type="button"
+        class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 disabled:opacity-35 text-xs sm:text-sm font-medium text-white flex items-center gap-1.5 transition-colors">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        <span>Мурунку</span>
+      </button>
+
+      <!-- Dots -->
+      <div id="slideDots" class="flex items-center gap-2">
+        <!-- Rendered by JS -->
+      </div>
+
+      <button id="btnNext" type="button"
+        class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-35 text-xs sm:text-sm font-medium text-white flex items-center gap-1.5 transition-colors">
+        <span>Кийинки</span>
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // ================= SLIDE NAVIGATION =================
+    const TOTAL_SLIDES = 6;
+    let currentSlide = 0;
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= TOTAL_SLIDES) return;
+      document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+      currentSlide = idx;
+      document.getElementById(`slide-${currentSlide}`).classList.add('active');
+
+      document.getElementById('slideCounterText').textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+      document.getElementById('progressBar').style.width = `${((currentSlide + 1) / TOTAL_SLIDES) * 100}%`;
+      document.getElementById('btnPrev').disabled = currentSlide === 0;
+      document.getElementById('btnNext').disabled = currentSlide === TOTAL_SLIDES - 1;
+
+      renderDots();
+      resizeActiveCanvas();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDots() {
+      const container = document.getElementById('slideDots');
+      container.innerHTML = Array.from({ length: TOTAL_SLIDES }, (_, i) => {
+        const active = i === currentSlide;
+        return `<button type="button" data-slide="${i}" aria-label="${i + 1}-барак"
+          class="h-2 rounded-full transition-all ${active ? 'w-7 bg-sky-400' : 'w-2 bg-slate-600 hover:bg-slate-400'}"></button>`;
+      }).join('');
+    }
+
+    document.getElementById('slideDots').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-slide]');
+      if (btn) goToSlide(Number(btn.dataset.slide));
+    });
+    document.getElementById('btnPrev').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('btnNext').addEventListener('click', () => goToSlide(currentSlide + 1));
+    document.getElementById('btnStartPres').addEventListener('click', () => goToSlide(1));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToSlide(currentSlide - 1);
+    });
+
+    document.getElementById('btnToggleFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    // ================= CANVAS HELPER =================
+    function fitCanvas(canvas) {
+      if (!canvas) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // ================= SIM 1: COVER ANIMATION =================
+    const coverParticles = Array.from({ length: 55 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      loopScale: 0.45 + Math.random() * 1.15,
+      speed: (0.004 + Math.random() * 0.007) * (Math.random() > 0.5 ? 1 : -1),
+      size: 1.5 + Math.random() * 2.2,
+      hue: Math.random() > 0.5 ? 198 : 230
+    }));
+
+    function drawCover(t) {
+      const res = fitCanvas(document.getElementById('canvasCover'));
+      if (!res) return;
+      const { ctx, w, h } = res;
+      ctx.fillStyle = '#060B18';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const baseR = Math.min(w, h) * 0.28;
+
+      // Subtle glow
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, baseR * 1.8);
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+      grad.addColorStop(0.5, 'rgba(99, 102, 241, 0.08)');
+      grad.addColorStop(1, 'rgba(6, 11, 24, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Dipole curves
+      ctx.lineWidth = 1.2;
+      for (let k = 1; k <= 5; k++) {
+        const R = baseR * (0.45 + k * 0.28);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.22 - k * 0.03})`;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.06) {
+          const r = R * Math.pow(Math.sin(a), 2);
+          const x = cx + r * Math.sin(a);
+          const y = cy + r * Math.cos(a);
+          if (a === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Flowing particles along dipole field
+      for (const p of coverParticles) {
+        p.angle += p.speed;
+        const R = baseR * p.loopScale * 1.3;
+        const r = R * Math.pow(Math.sin(p.angle), 2);
+        const x = cx + r * Math.sin(p.angle);
+        const y = cy + r * Math.cos(p.angle);
+        ctx.fillStyle = `hsla(${p.hue}, 95%, 68%, 0.85)`;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // ================= SIM 2: BAR MAGNET & COMPASS GRID =================
+    const magState = {
+      x: 0.5, // normalized 0..1
+      y: 0.5,
+      flipped: false,
+      showLines: true,
+      dragging: false
+    };
+
+    const canvasMagnet = document.getElementById('canvasMagnet');
+    function getPointerNorm(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: Math.max(0.12, Math.min(0.88, (clientX - rect.left) / rect.width)),
+        y: Math.max(0.15, Math.min(0.85, (clientY - rect.top) / rect.height))
+      };
+    }
+
+    canvasMagnet.addEventListener('pointerdown', (e) => {
+      magState.dragging = true;
+      canvasMagnet.setPointerCapture(e.pointerId);
+      const p = getPointerNorm(canvasMagnet, e);
+      magState.x = p.x;
+      magState.y = p.y;
+    });
+    canvasMagnet.addEventListener('pointermove', (e) => {
+      if (!magState.dragging) return;
+      const p = getPointerNorm(canvasMagnet, e);
+      magState.x = p.x;
+      magState.y = p.y;
+    });
+    canvasMagnet.addEventListener('pointerup', () => { magState.dragging = false; });
+
+    document.getElementById('btnFlipMagnet').addEventListener('click', () => {
+      magState.flipped = !magState.flipped;
+    });
+    document.getElementById('btnToggleLines').addEventListener('click', (e) => {
+      magState.showLines = !magState.showLines;
+      e.target.textContent = magState.showLines ? 'Сызыктар: Күйүк' : 'Сызыктар: Өчүк';
+    });
+    document.getElementById('btnResetMagnet').addEventListener('click', () => {
+      magState.x = 0.5;
+      magState.y = 0.5;
+    });
+
+    function fieldAt(px, py, mx, my, poleOffset, dir) {
+      const nx = mx + poleOffset * dir;
+      const sx = mx - poleOffset * dir;
+      const dxN = px - nx, dyN = py - my;
+      const dxS = px - sx, dyS = py - my;
+      const rN3 = Math.pow(dxN * dxN + dyN * dyN + 180, 1.5);
+      const rS3 = Math.pow(dxS * dxS + dyS * dyS + 180, 1.5);
+      return {
+        bx: dxN / rN3 - dxS / rS3,
+        by: dyN / rN3 - dyS / rS3
+      };
+    }
+
+    function drawMagnetSim(t) {
+      const res = fitCanvas(canvasMagnet);
+      if (!res) return;
+      const { ctx, w, h } = res;
+      ctx.fillStyle = '#080E1E';
+      ctx.fillRect(0, 0, w, h);
+
+      const mx = magState.x * w;
+      const my = magState.y * h;
+      const magW = 116;
+      const magH = 38;
+      const poleOff = magW * 0.42;
+      const dir = magState.flipped ? -1 : 1; // +1: N on right, S on left
+
+      // Draw animated dipole field lines
+      if (magState.showLines) {
+        const startAngles = [-2.4, -1.9, -1.4, -0.9, -0.45, 0, 0.45, 0.9, 1.4, 1.9, 2.4];
+        const nx = mx + poleOff * dir;
+        const sx = mx - poleOff * dir;
+
+        for (const a of startAngles) {
+          let x = nx + Math.cos(a) * 14 * dir;
+          let y = my + Math.sin(a) * 14;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          const pts = [{ x, y }];
+          for (let step = 0; step < 170; step++) {
+            const f = fieldAt(x, y, mx, my, poleOff, dir);
+            const len = Math.hypot(f.bx, f.by) || 1;
+            x += (f.bx / len) * 6.5;
+            y += (f.by / len) * 6.5;
+            pts.push({ x, y });
+            if (Math.hypot(x - sx, y - my) < 16 || x < -40 || x > w + 40 || y < -40 || y > h + 40) break;
+          }
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+          ctx.lineWidth = 1.4;
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
+
+          // Moving pulse dot along each field line
+          if (pts.length > 15) {
+            const idx = Math.floor(((t * 0.045) % 1) * (pts.length - 1));
+            const pt = pts[idx];
+            ctx.fillStyle = 'rgba(125, 211, 252, 0.9)';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Compass needles grid
+      const cols = Math.max(7, Math.floor(w / 62));
+      const rows = Math.max(5, Math.floor(h / 58));
+      const dx = w / cols;
+      const dy = h / rows;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const px = (c + 0.5) * dx;
+          const py = (r + 0.5) * dy;
+          if (Math.abs(px - mx) < magW * 0.65 && Math.abs(py - my) < magH * 0.9) continue;
+
+          const f = fieldAt(px, py, mx, my, poleOff, dir);
+          const ang = Math.atan2(f.by, f.bx);
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(ang);
+
+          // Red N tip
+          ctx.fillStyle = '#F43F5E';
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.lineTo(0, -3.2);
+          ctx.lineTo(0, 3.2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Blue S tail
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath();
+          ctx.moveTo(-10, 0);
+          ctx.lineTo(0, -3.2);
+          ctx.lineTo(0, 3.2);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#F8FAFC';
+          ctx.beginPath();
+          ctx.arc(0, 0, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Draw Bar Magnet
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = 16;
+
+      // Left half
+      ctx.fillStyle = magState.flipped ? '#E11D48' : '#2563EB';
+      ctx.beginPath();
+      ctx.roundRect(-magW / 2, -magH / 2, magW / 2, magH, [8, 0, 0, 8]);
+      ctx.fill();
+
+      // Right half
+      ctx.fillStyle = magState.flipped ? '#2563EB' : '#E11D48';
+      ctx.beginPath();
+      ctx.roundRect(0, -magH / 2, magW / 2, magH, [0, 8, 8, 0]);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-magW / 2, -magH / 2, magW, magH, 8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(magState.flipped ? 'N' : 'S', -magW / 4, 1);
+      ctx.fillText(magState.flipped ? 'S' : 'N', magW / 4, 1);
+      ctx.restore();
+    }
+
+    // ================= SIM 3: CURRENT-CARRYING WIRE =================
+    const wireState = { current: 10, distanceCm: 5 };
+
+    function updateWireReadouts() {
+      const I = wireState.current;
+      const r = wireState.distanceCm / 100; // meters
+      const mu0 = 4 * Math.PI * 1e-7;
+      const B_uT = (mu0 * Math.abs(I) / (2 * Math.PI * r)) * 1e6;
+
+      document.getElementById('valCurrent').textContent = (I > 0 ? `+${I}` : `${I}`) + ' А';
+      document.getElementById('valDistance').textContent = `${wireState.distanceCm} см`;
+      document.getElementById('valWireB').textContent = `${B_uT.toFixed(1)} мкТл`;
+
+      const badge = document.getElementById('wireDirectionBadge');
+      if (I > 0) {
+        badge.textContent = 'Ток: Жогору ↑ (Саат жебесине каршы)';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300';
+      } else if (I < 0) {
+        badge.textContent = 'Ток: Төмөн ↓ (Саат жебеси боюнча)';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-rose-500/20 text-rose-300';
+      } else {
+        badge.textContent = 'Ток жок (I = 0)';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-700 text-slate-300';
+      }
+    }
+
+    document.getElementById('sliderCurrent').addEventListener('input', (e) => {
+      wireState.current = Number(e.target.value);
+      updateWireReadouts();
+    });
+    document.getElementById('sliderDistance').addEventListener('input', (e) => {
+      wireState.distanceCm = Number(e.target.value);
+      updateWireReadouts();
+    });
+
+    function drawWireSim(t) {
+      const res = fitCanvas(document.getElementById('canvasWire'));
+      if (!res) return;
+      const { ctx, w, h } = res;
+      ctx.fillStyle = '#080E1E';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const I = wireState.current;
+      const absI = Math.abs(I);
+
+      // Perspective horizontal plane
+      const ringCount = Math.min(6, Math.max(0, Math.ceil(absI / 4)));
+      const maxRx = Math.min(w * 0.42, 230);
+
+      for (let i = 1; i <= ringCount; i++) {
+        const rx = (maxRx / 6) * i + 20;
+        const ry = rx * 0.34;
+        const alpha = Math.max(0.15, (0.75 - i * 0.09) * (absI / 25 + 0.25));
+
+        ctx.strokeStyle = I >= 0 ? `rgba(56, 189, 248, ${alpha})` : `rgba(244, 63, 94, ${alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Moving directional arrows along ellipse
+        const speed = (I * 0.0018) * (1.2 - i * 0.12);
+        for (let aIdx = 0; aIdx < 3; aIdx++) {
+          const ang = (t * speed + (aIdx * Math.PI * 2) / 3) % (Math.PI * 2);
+          const ax = cx + Math.cos(ang) * rx;
+          const ay = cy + Math.sin(ang) * ry;
+          const tx = -Math.sin(ang) * rx * (I >= 0 ? 1 : -1);
+          const ty = Math.cos(ang) * ry * (I >= 0 ? 1 : -1);
+          const dirAng = Math.atan2(ty, tx);
+
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(dirAng);
+          ctx.fillStyle = I >= 0 ? '#7DD3FC' : '#FDA4AF';
+          ctx.beginPath();
+          ctx.moveTo(7, 0);
+          ctx.lineTo(-5, -4);
+          ctx.lineTo(-5, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Probe marker at distance r
+      const probeX = cx + 28 + (wireState.distanceCm / 15) * (maxRx - 20);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(probeX, cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#34D399';
+      ctx.beginPath();
+      ctx.arc(probeX, cy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText(`r = ${wireState.distanceCm} см`, probeX - 18, cy - 12);
+
+      // Vertical Copper Wire
+      const wireGrad = ctx.createLinearGradient(cx - 10, 0, cx + 10, 0);
+      wireGrad.addColorStop(0, '#92400E');
+      wireGrad.addColorStop(0.5, '#F59E0B');
+      wireGrad.addColorStop(1, '#78350F');
+      ctx.fillStyle = wireGrad;
+      ctx.fillRect(cx - 9, 22, 18, h - 44);
+
+      // Animated current pulses moving up/down wire
+      if (absI > 0) {
+        const dirY = I > 0 ? -1 : 1;
+        const pulseCount = 8;
+        for (let k = 0; k < pulseCount; k++) {
+          let py = ((k / pulseCount) * (h - 60) + t * 0.04 * absI * dirY) % (h - 60);
+          if (py < 0) py += (h - 60);
+          py += 30;
+          ctx.fillStyle = '#FEF08A';
+          ctx.beginPath();
+          ctx.arc(cx, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Top/bottom current direction label
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(I > 0 ? 'I ↑' : I < 0 ? 'I ↓' : 'I = 0', cx, 15);
+    }
+
+    // ================= SIM 4: LORENTZ FORCE =================
+    const lorState = {
+      charge: 1, // +1, -1, 0
+      v: 4.0,
+      B: 1.2,
+      bDir: 1, // +1 into screen (⊗), -1 out of screen (⊙)
+      particles: []
+    };
+
+    function spawnLorentzParticle() {
+      const canvas = document.getElementById('canvasLorentz');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const h = Math.max(260, rect.height);
+      lorState.particles.push({
+        x: 34,
+        y: h * 0.5,
+        vx: lorState.v,
+        vy: 0,
+        q: lorState.charge,
+        trail: []
+      });
+      if (lorState.particles.length > 6) lorState.particles.shift();
+    }
+
+    document.querySelectorAll('.charge-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lorState.charge = Number(btn.dataset.charge);
+        document.querySelectorAll('.charge-btn').forEach(b => {
+          b.className = 'charge-btn px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300';
+        });
+        btn.className = lorState.charge === 1
+          ? 'charge-btn px-2 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 border border-rose-500/50 text-rose-200'
+          : lorState.charge === -1
+            ? 'charge-btn px-2 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 border border-sky-500/50 text-sky-200'
+            : 'charge-btn px-2 py-2 rounded-xl text-xs font-semibold bg-slate-600/40 border border-slate-400 text-white';
+        spawnLorentzParticle();
+      });
+    });
+
+    document.getElementById('sliderLorentzV').addEventListener('input', (e) => {
+      lorState.v = Number(e.target.value);
+      document.getElementById('valLorentzV').textContent = lorState.v.toFixed(1);
+    });
+    document.getElementById('sliderLorentzB').addEventListener('input', (e) => {
+      lorState.B = Number(e.target.value);
+      document.getElementById('valLorentzB').textContent = lorState.B.toFixed(1) + ' Тл';
+    });
+    document.getElementById('btnToggleBDir').addEventListener('click', (e) => {
+      lorState.bDir *= -1;
+      e.target.textContent = lorState.bDir === 1 ? '⊗ Экрандын ичине' : '⊙ Экрандан сыртка';
+      lorState.particles = [];
+      spawnLorentzParticle();
+    });
+    document.getElementById('btnFireParticle').addEventListener('click', spawnLorentzParticle);
+    document.getElementById('btnClearParticles').addEventListener('click', () => { lorState.particles = []; });
+
+    function drawLorentzSim() {
+      const res = fitCanvas(document.getElementById('canvasLorentz'));
+      if (!res) return;
+      const { ctx, w, h } = res;
+      ctx.fillStyle = '#080E1E';
+      ctx.fillRect(0, 0, w, h);
+
+      // Magnetic field region (x > 110)
+      const fieldStart = 110;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+      ctx.fillRect(fieldStart, 0, w - fieldStart, h);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(fieldStart, 0);
+      ctx.lineTo(fieldStart, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw ⊗ or ⊙ grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.2;
+      for (let gx = fieldStart + 35; gx < w - 20; gx += 54) {
+        for (let gy = 36; gy < h - 20; gy += 54) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          if (lorState.bDir === 1) {
+            ctx.beginPath();
+            ctx.moveTo(gx - 4.5, gy - 4.5);
+            ctx.lineTo(gx + 4.5, gy + 4.5);
+            ctx.moveTo(gx + 4.5, gy - 4.5);
+            ctx.lineTo(gx - 4.5, gy + 4.5);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(gx, gy, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Particle emitter gun
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.roundRect(10, h * 0.5 - 14, 34, 28, 6);
+      ctx.fill();
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Булак', 12, h * 0.5 - 20);
+
+      // Auto-spawn if empty
+      if (lorState.particles.length === 0) spawnLorentzParticle();
+
+      // Physics update & render
+      for (const p of lorState.particles) {
+        if (p.x >= fieldStart && p.q !== 0) {
+          // F = q (v x B), with B along +z (into screen) -> ax = -k * q * B * vy, ay = k * q * B * vx (screen y down)
+          const k = 0.022 * p.q * lorState.B * lorState.bDir;
+          const ax = p.vy * k;
+          const ay = -p.vx * k;
+          const speed = Math.hypot(p.vx, p.vy);
+          p.vx += ax;
+          p.vy += ay;
+          // Preserve kinetic energy (magnetic force does zero work!)
+          const newSpeed = Math.hypot(p.vx, p.vy) || 1;
+          p.vx = (p.vx / newSpeed) * speed;
+          p.vy = (p.vy / newSpeed) * speed;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 220) p.trail.shift();
+
+        // Respawn if far out of bounds
+        if (p.x > w + 40 || p.x < -40 || p.y > h + 40 || p.y < -40) {
+          p.x = 34;
+          p.y = h * 0.5;
+          p.vx = lorState.v;
+          p.vy = 0;
+          p.trail = [];
+        }
+
+        const color = p.q > 0 ? '#FB7185' : p.q < 0 ? '#38BDF8' : '#CBD5E1';
+
+        // Trail
+        if (p.trail.length > 1) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(p.trail[0].x, p.trail[0].y);
+          for (let i = 1; i < p.trail.length; i++) ctx.lineTo(p.trail[i].x, p.trail[i].y);
+          ctx.stroke();
+        }
+
+        // Particle dot
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.q > 0 ? '+' : p.q < 0 ? '−' : '0', p.x, p.y + 0.5);
+      }
+    }
+
+    // ================= SIM 5: FARADAY INDUCTION =================
+    const farState = {
+      magnetX: 0.25, // normalized 0.14..0.86
+      prevX: 0.25,
+      autoMove: true,
+      autoPhase: 0,
+      turns: 50,
+      speed: 1.0,
+      emf: 0,
+      dragging: false
+    };
+
+    const canvasFaraday = document.getElementById('canvasFaraday');
+    canvasFaraday.addEventListener('pointerdown', (e) => {
+      farState.dragging = true;
+      farState.autoMove = false;
+      document.getElementById('btnAutoFaraday').textContent = 'Авто-кыймыл: Өчүк';
+      canvasFaraday.setPointerCapture(e.pointerId);
+      const p = getPointerNorm(canvasFaraday, e);
+      farState.magnetX = p.x;
+    });
+    canvasFaraday.addEventListener('pointermove', (e) => {
+      if (!farState.dragging) return;
+      const p = getPointerNorm(canvasFaraday, e);
+      farState.magnetX = p.x;
+    });
+    canvasFaraday.addEventListener('pointerup', () => { farState.dragging = false; });
+
+    document.getElementById('btnAutoFaraday').addEventListener('click', (e) => {
+      farState.autoMove = !farState.autoMove;
+      e.target.textContent = farState.autoMove ? 'Авто-кыймыл: Күйүк' : 'Авто-кыймыл: Өчүк';
+    });
+    document.getElementById('sliderCoilTurns').addEventListener('input', (e) => {
+      farState.turns = Number(e.target.value);
+      document.getElementById('valCoilTurns').textContent = `${farState.turns} ором`;
+    });
+    document.getElementById('sliderAutoSpeed').addEventListener('input', (e) => {
+      farState.speed = Number(e.target.value);
+      document.getElementById('valAutoSpeed').textContent = `${farState.speed.toFixed(1)}x`;
+    });
+
+    function drawFaradaySim() {
+      const res = fitCanvas(canvasFaraday);
+      if (!res) return;
+      const { ctx, w, h } = res;
+      ctx.fillStyle = '#080E1E';
+      ctx.fillRect(0, 0, w, h);
+
+      if (farState.autoMove) {
+        farState.autoPhase += 0.032 * farState.speed;
+        farState.magnetX = 0.42 + Math.sin(farState.autoPhase) * 0.25;
+      }
+
+      const coilX = w * 0.56;
+      const coilY = h * 0.62;
+      const coilW = 130;
+      const coilH = 74;
+
+      // Flux approximation based on Gaussian overlap of magnet with coil
+      const dist = farState.magnetX - 0.56;
+      const prevDist = farState.prevX - 0.56;
+      const fluxNow = Math.exp(-(dist * dist) / 0.022);
+      const fluxPrev = Math.exp(-(prevDist * prevDist) / 0.022);
+      const dFlux = fluxNow - fluxPrev;
+      farState.prevX = farState.magnetX;
+
+      const targetEmf = -farState.turns * dFlux * 18;
+      farState.emf += (targetEmf - farState.emf) * 0.28;
+      const absEmf = Math.abs(farState.emf);
+
+      document.getElementById('valEmf').textContent = `${farState.emf.toFixed(1)} В`;
+
+      // Wires from coil to galvanometer & bulb
+      const meterX = w * 0.34;
+      const meterY = h * 0.23;
+      const bulbX = w * 0.72;
+      const bulbY = h * 0.23;
+
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(coilX - coilW / 2 + 12, coilY - coilH / 2);
+      ctx.lineTo(coilX - coilW / 2 + 12, meterY);
+      ctx.lineTo(meterX + 42, meterY);
+      ctx.moveTo(meterX - 42, meterY);
+      ctx.lineTo(meterX - 60, meterY);
+      ctx.lineTo(meterX - 60, h * 0.12);
+      ctx.lineTo(bulbX, h * 0.12);
+      ctx.lineTo(bulbX, bulbY - 22);
+      ctx.moveTo(coilX + coilW / 2 - 12, coilY - coilH / 2);
+      ctx.lineTo(coilX + coilW / 2 - 12, bulbY + 26);
+      ctx.lineTo(bulbX, bulbY + 26);
+      ctx.stroke();
+
+      // Analog Galvanometer
+      ctx.fillStyle = '#0F172A';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(meterX, meterY, 40, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Scale ticks
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.2;
+      for (let a = -1.1; a <= 1.11; a += 0.22) {
+        ctx.beginPath();
+        ctx.moveTo(meterX + Math.sin(a) * 26, meterY - Math.cos(a) * 26);
+        ctx.lineTo(meterX + Math.sin(a) * 34, meterY - Math.cos(a) * 34);
+        ctx.stroke();
+      }
+      // Needle
+      const needleAng = Math.max(-1.1, Math.min(1.1, farState.emf * 0.08));
+      ctx.strokeStyle = '#F43F5E';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(meterX, meterY + 6);
+      ctx.lineTo(meterX + Math.sin(needleAng) * 30, meterY - Math.cos(needleAng) * 30);
+      ctx.stroke();
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Гальванометр', meterX, meterY + 24);
+
+      // Glowing Light Bulb
+      const glowAlpha = Math.min(0.95, absEmf / 14);
+      if (glowAlpha > 0.04) {
+        const bg = ctx.createRadialGradient(bulbX, bulbY, 4, bulbX, bulbY, 55);
+        bg.addColorStop(0, `rgba(253, 224, 71, ${glowAlpha})`);
+        bg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(bulbX, bulbY, 55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = glowAlpha > 0.08 ? `rgba(254, 240, 138, ${0.35 + glowAlpha * 0.65})` : '#1E293B';
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bulbX, bulbY, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#64748B';
+      ctx.fillRect(bulbX - 9, bulbY + 18, 18, 10);
+
+      // Coil back loops
+      const loops = Math.max(5, Math.round(farState.turns / 10));
+      const spacing = coilW / loops;
+      ctx.strokeStyle = '#B45309';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < loops; i++) {
+        const lx = coilX - coilW / 2 + i * spacing + spacing / 2;
+        ctx.beginPath();
+        ctx.ellipse(lx, coilY, 10, coilH / 2, 0, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.stroke();
+      }
+
+      // Moving Bar Magnet
+      const mx = farState.magnetX * w;
+      const my = coilY;
+      const mw = 104;
+      const mh = 32;
+      ctx.fillStyle = '#2563EB';
+      ctx.beginPath();
+      ctx.roundRect(mx - mw / 2, my - mh / 2, mw / 2, mh, [6, 0, 0, 6]);
+      ctx.fill();
+      ctx.fillStyle = '#E11D48';
+      ctx.beginPath();
+      ctx.roundRect(mx, my - mh / 2, mw / 2, mh, [0, 6, 6, 0]);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('S', mx - mw / 4, my + 1);
+      ctx.fillText('N', mx + mw / 4, my + 1);
+
+      // Coil front loops (gives 3D depth as magnet passes INSIDE!)
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 4.2;
+      for (let i = 0; i < loops; i++) {
+        const lx = coilX - coilW / 2 + i * spacing + spacing / 2;
+        ctx.beginPath();
+        ctx.ellipse(lx, coilY, 10, coilH / 2, 0, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+      }
+    }
+
+    // ================= SIM 6: EARTH MAGNETOSPHERE + QUIZ =================
+    let solarStorm = false;
+    document.getElementById('btnSolarStorm').addEventListener('click', (e) => {
+      solarStorm = !solarStorm;
+      e.target.textContent = solarStorm ? 'Күн бороону: Күчтүү!' : 'Күн бороону: Кадимки';
+    });
+
+    const solarParticles = Array.from({ length: 48 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: 0.004 + Math.random() * 0.004,
+      vy: 0
+    }));
+
+    function drawEarthSim(t) {
+      const res = fitCanvas(document.getElementById('canvasEarth'));
+      if (!res) return;
+      const { ctx, w, h } = res;
+      ctx.fillStyle = '#050914';
+      ctx.fillRect(0, 0, w, h);
+
+      const ex = w * 0.58;
+      const ey = h * 0.52;
+      const eR = Math.min(w, h) * 0.14;
+
+      // Sun glow on left
+      const sunGrad = ctx.createRadialGradient(0, ey, 8, 0, ey, w * 0.25);
+      sunGrad.addColorStop(0, solarStorm ? 'rgba(251, 146, 60, 0.55)' : 'rgba(250, 204, 21, 0.3)');
+      sunGrad.addColorStop(1, 'rgba(5, 9, 20, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Magnetosphere shield arcs (compressed on Sun side, elongated tail on right)
+      for (let k = 1; k <= 4; k++) {
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.42 - k * 0.07})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(ex + k * 14, ey, eR * (1.5 + k * 0.55), eR * (1.2 + k * 0.48), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Solar wind particles deflected around magnetosphere
+      const speedMult = solarStorm ? 2.1 : 1.0;
+      for (const p of solarParticles) {
+        let px = p.x * w;
+        let py = p.y * h;
+        const dx = px - ex;
+        const dy = py - ey;
+        const dist = Math.hypot(dx, dy);
+        const shieldR = eR * 2.5;
+
+        let vy = p.vy;
+        if (dist < shieldR && px < ex + eR * 0.5) {
+          vy += (dy >= 0 ? 0.0018 : -0.0018) * speedMult;
+        }
+        p.x += p.vx * speedMult;
+        p.y += vy;
+        p.vy = vy * 0.96;
+
+        if (p.x > 1.04 || p.y < -0.05 || p.y > 1.05) {
+          p.x = -0.02;
+          p.y = 0.1 + Math.random() * 0.8;
+          p.vy = 0;
+        }
+
+        ctx.fillStyle = solarStorm ? 'rgba(251, 146, 60, 0.9)' : 'rgba(253, 224, 71, 0.78)';
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, solarStorm ? 2.5 : 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Polar Aurora shimmer at North & South poles
+      const auroraAlpha = (solarStorm ? 0.85 : 0.45) + Math.sin(t * 0.008) * 0.2;
+      ctx.strokeStyle = `rgba(52, 211, 153, ${auroraAlpha})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(ex, ey - eR * 0.92, eR * 0.35, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ex, ey + eR * 0.92, eR * 0.35, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+
+      // Earth sphere
+      const earthGrad = ctx.createRadialGradient(ex - eR * 0.35, ey - eR * 0.3, 4, ex, ey, eR);
+      earthGrad.addColorStop(0, '#38BDF8');
+      earthGrad.addColorStop(0.55, '#1D4ED8');
+      earthGrad.addColorStop(1, '#0F172A');
+      ctx.fillStyle = earthGrad;
+      ctx.beginPath();
+      ctx.arc(ex, ey, eR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Label
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Жер', ex, ey + 4);
+      ctx.fillStyle = '#FCD34D';
+      ctx.textAlign = 'left';
+      ctx.fillText('Күн шамалы →', 14, 24);
+    }
+
+    // Mini Quiz Logic
+    const QUIZ_DATA = [
+      {
+        q: '1. Магниттик индукциянын (B) СИ системасындагы бирдиги кайсы?',
+        options: ['Вольт (В)', 'Тесла (Тл)', 'Ампер (А)'],
+        correct: 1
+      },
+      {
+        q: '2. Лоренц күчү кыймылдагы зарядга кандай таасир этет?',
+        options: ['Ылдамдыгынын чоңдугун өзгөртөт', 'Кыймыл багытын бурат', 'Эч кандай таасир этпейт'],
+        correct: 1
+      },
+      {
+        q: '3. Фарадей мыйзамы боюнча катушкада ток качан пайда болот?',
+        options: ['Магнит тынч турганда', 'Магниттик агым өзгөргөндө', 'Температура төмөндөгөндө'],
+        correct: 1
+      }
+    ];
+    let quizAnswers = [null, null, null];
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      const score = quizAnswers.filter((a, i) => a === QUIZ_DATA[i].correct).length;
+      document.getElementById('quizScore').textContent = `${score} / ${QUIZ_DATA.length}`;
+
+      container.innerHTML = QUIZ_DATA.map((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        const optsHtml = item.options.map((opt, oIdx) => {
+          let cls = 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700';
+          if (chosen !== null) {
+            if (oIdx === item.correct) cls = 'bg-emerald-500/20 border-emerald-500/60 text-emerald-200';
+            else if (oIdx === chosen) cls = 'bg-rose-500/20 border-rose-500/60 text-rose-200';
+            else cls = 'bg-slate-900/50 border-slate-800 text-slate-500';
+          }
+          return `<button type="button" data-q="${qIdx}" data-o="${oIdx}"
+            class="w-full text-left px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${cls}">
+            ${opt}
+          </button>`;
+        }).join('');
+
+        return `<div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800/90 space-y-2">
+          <div class="text-xs font-semibold text-slate-200">${item.q}</div>
+          <div class="space-y-1.5">${optsHtml}</div>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('quizContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-q]');
+      if (!btn) return;
+      const qIdx = Number(btn.dataset.q);
+      const oIdx = Number(btn.dataset.o);
+      quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    });
+
+    document.getElementById('btnResetQuiz').addEventListener('click', () => {
+      quizAnswers = [null, null, null];
+      renderQuiz();
+    });
+
+    // ================= MAIN ANIMATION LOOP =================
+    function resizeActiveCanvas() {
+      const ids = ['canvasCover', 'canvasMagnet', 'canvasWire', 'canvasLorentz', 'canvasFaraday', 'canvasEarth'];
+      fitCanvas(document.getElementById(ids[currentSlide]));
+    }
+    window.addEventListener('resize', resizeActiveCanvas);
+
+    let animId = null;
+    function tick(t) {
+      if (currentSlide === 0) drawCover(t);
+      else if (currentSlide === 1) drawMagnetSim(t);
+      else if (currentSlide === 2) drawWireSim(t);
+      else if (currentSlide === 3) drawLorentzSim();
+      else if (currentSlide === 4) drawFaradaySim();
+      else if (currentSlide === 5) drawEarthSim(t);
+      animId = requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateWireReadouts();
+      renderQuiz();
+      goToSlide(0);
+      if (animId) cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
