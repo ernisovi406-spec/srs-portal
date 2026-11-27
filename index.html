@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СРС Портал — Интерактивдүү иштер</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.08);
+      border-color: #CBD5E1;
+    }
+    .dropzone-active {
+      border-color: #2563EB !important;
+      background-color: #EFF6FF !important;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spin-icon {
+      animation: spin 0.9s linear infinite;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-900 leading-tight truncate">
+            СРС Портал
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block leading-tight">
+            Интерактивдүү HTML иштер
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Role Switcher (Admin vs Guest) -->
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70" role="group" aria-label="Режим тандоо">
+          <button id="btnRoleAdmin" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span class="hidden md:inline">Башкы аккаунт</span>
+            <span class="md:hidden">Админ</span>
+          </button>
+          <button id="btnRoleGuest" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            <span>Конок</span>
+          </button>
+        </div>
+
+        <!-- Refresh from Cloud (shown when connected) -->
+        <button id="btnSyncNow" type="button" title="Булуттан жаңылоо" class="hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Cloud Sync & Deploy Button -->
+        <button id="btnOpenCloud" type="button" title="Онлайн синхрондоо жана Chrome'го чыгаруу" class="p-2 sm:px-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors flex items-center gap-1.5 text-xs font-medium">
+          <i data-lucide="cloud" class="w-4 h-4"></i>
+          <span class="hidden lg:inline">Булут</span>
+          <span id="cloudDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+        </button>
+
+        <!-- Primary CTA: + HTML файл (Admin only) -->
+        <button id="btnOpenUpload" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs sm:text-sm font-medium shadow-sm shadow-blue-600/20 transition-all flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+          <span>HTML файл</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9">
+
+    <!-- Subtle Hero / Status Banner -->
+    <section class="mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <div id="roleBanner" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100 mb-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+          <span id="roleBannerText">Башкы аккаунт — файл жүктөө жана башкаруу ачык</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          Менин СРС иштерим
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Даяр HTML файлдарды жүктөп, каалаган экрандан бир басуу менен ачып көрсөтүңүз.
+        </p>
+      </div>
+
+      <!-- Compact Counter -->
+      <div class="flex items-center gap-3 self-start sm:self-end">
+        <div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+            <i data-lucide="file-code-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 leading-none">Жалпы файл</div>
+            <div id="totalCount" class="text-sm font-semibold text-slate-900 mt-0.5 leading-none">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Subject Filter Bar -->
+    <section class="mb-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <!-- Search Input -->
+      <div class="relative flex-1 max-w-md">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="searchInput" type="text" placeholder="Аталышы же сабак боюнча издөө..." class="w-full pl-10 pr-9 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400">
+        <button id="btnClearSearch" type="button" aria-label="Издөөнү тазалоо" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Subject Filter Pills -->
+      <div id="subjectFilters" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0"></div>
+    </section>
+
+    <!-- Loading Indicator -->
+    <section id="loadingState" class="hidden py-14 text-center bg-white border border-slate-200 rounded-2xl mb-6">
+      <div class="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full spin-icon mx-auto mb-3"></div>
+      <p class="text-sm font-medium text-slate-600">Булуттан файлдар жүктөлүп жатат...</p>
+    </section>
+
+    <!-- Files Grid -->
+    <section id="filesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden py-16 text-center bg-white border border-dashed border-slate-300 rounded-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="folder-open" class="w-6 h-6"></i>
+      </div>
+      <h3 id="emptyTitle" class="text-base font-semibold text-slate-800">Азырынча файл жок</h3>
+      <p id="emptyDesc" class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+        Биринчи СРС ишиңизди кошуу үчүн жогорудагы «+ HTML файл» баскычын басыңыз.
+      </p>
+      <button id="btnEmptyUpload" type="button" class="mt-5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium inline-flex items-center gap-1.5 transition-colors">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>HTML файл жүктөө</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-slate-200/70 bg-white/60 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>СРС Портал • Минималдуу презентация аянтчасы</span>
+      <span id="storageBadge" class="inline-flex items-center gap-1.5">
+        <span id="storageDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span id="storageText">Жергиликтүү сактагыч даяр</span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- ================= UPLOAD MODAL (+ HTML файл) ================= -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+          </div>
+          <h3 id="uploadModalTitle" class="text-base font-semibold text-slate-900">+ HTML файл жүктөө</h3>
+        </div>
+        <button id="btnCloseUpload" type="button" aria-label="Жабуу" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="uploadForm" class="p-5 space-y-4">
+        <!-- Drag & Drop Zone -->
+        <div id="dropZone" class="relative border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl p-6 text-center cursor-pointer transition-colors bg-slate-50/60">
+          <input id="fileInput" type="file" accept=".html,.htm" class="hidden">
+          <div id="dropZoneEmpty">
+            <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-sm text-blue-600 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="file-up" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-medium text-slate-800">HTML файлды ушул жерге сүйрөп салыңыз</p>
+            <p class="text-xs text-slate-500 mt-1">же компьютерден тандоо үчүн басыңыз (.html, .htm)</p>
+          </div>
+          <div id="dropZoneSelected" class="hidden">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </div>
+            <p id="selectedFileName" class="text-sm font-semibold text-slate-900 truncate px-4"></p>
+            <p id="selectedFileSize" class="text-xs text-slate-500 mt-0.5"></p>
+            <span class="inline-block mt-2 text-xs text-blue-600 font-medium underline">Башка файл тандоо</span>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label for="inputTitle" class="block text-xs font-medium text-slate-700 mb-1.5">
+            Иштин аталышы *
+          </label>
+          <input id="inputTitle" type="text" required placeholder="Мисалы: СРС №3 — Электр чынжыры" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+        </div>
+
+        <!-- Subject -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputSubject" class="block text-xs font-medium text-slate-700 mb-1.5">
+              Сабак
+            </label>
+            <select id="inputSubject" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+              <option value="Физика">Физика</option>
+              <option value="Информатика">Информатика</option>
+              <option value="Математика">Математика</option>
+              <option value="Электроника">Электроника</option>
+              <option value="Инженерия">Инженерия</option>
+              <option value="Башка">Башка сабак</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputCustomSubject" class="block text-xs font-medium text-slate-700 mb-1.5">
+              Же өзүңүз жазыңыз
+            </label>
+            <input id="inputCustomSubject" type="text" placeholder="Мисалы: Механика" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+          </div>
+        </div>
+
+        <!-- Short Description -->
+        <div>
+          <label for="inputDesc" class="block text-xs font-medium text-slate-700 mb-1.5">
+            Кыскача түшүндүрмө (милдеттүү эмес)
+          </label>
+          <input id="inputDesc" type="text" placeholder="Презентацияга кыскача эскертме..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+        </div>
+
+        <!-- Actions -->
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button id="btnCancelUpload" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+            Жокко чыгаруу
+          </button>
+          <button id="btnSubmitUpload" type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-medium shadow-sm transition-colors flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span id="btnSubmitText">Сайтка жүктөө</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= FULL-SCREEN PRESENTATION VIEWER ================= -->
+  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+    <!-- Viewer Top Bar -->
+    <div id="viewerToolbar" class="px-4 py-2.5 bg-slate-900 text-white border-b border-slate-800 flex items-center justify-between gap-3 shrink-0 transition-all">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="viewerSubject" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0"></span>
+        <h3 id="viewerTitle" class="text-sm font-medium text-slate-100 truncate"></h3>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnViewerNewTab" type="button" title="Жаңы терезеде ачуу" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Жаңы терезе</span>
+        </button>
+        <button id="btnViewerFullscreen" type="button" title="Толук экран" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Толук экран</span>
+        </button>
+        <button id="btnHideToolbar" type="button" title="Жогорку панелди жашыруу" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Панелди жашыруу</span>
+        </button>
+        <button id="btnCloseViewer" type="button" class="ml-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-red-600 text-white transition-colors flex items-center gap-1">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <span>Жабуу</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Button when Toolbar is Hidden -->
+    <button id="btnShowToolbar" type="button" title="Панелди кайтаруу" class="hidden fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-medium backdrop-blur-md border border-white/15 shadow-lg flex items-center gap-1.5 transition-all">
+      <i data-lucide="panel-top-open" class="w-3.5 h-3.5"></i>
+      <span>Панель</span>
+    </button>
+
+    <!-- Iframe Container -->
+    <div class="flex-1 bg-white relative overflow-hidden">
+      <div id="viewerLoading" class="hidden absolute inset-0 bg-white flex flex-col items-center justify-center z-10">
+        <div class="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full spin-icon mb-3"></div>
+        <p class="text-sm text-slate-600">HTML файл ачылып жатат...</p>
+      </div>
+      <iframe id="viewerFrame" title="СРС мазмуну" class="w-full h-full border-0 bg-white" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
+    </div>
+  </div>
+
+  <!-- ================= DELETE CONFIRM MODAL ================= -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-5 fade-in">
+      <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-semibold text-slate-900">Файлды өчүрөсүзбү?</h3>
+      <p id="deleteFileName" class="text-sm text-slate-500 mt-1"></p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="btnCancelDelete" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+          Жок
+        </button>
+        <button id="btnConfirmDelete" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white transition-colors">
+          Ооба, өчүрүү
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN LOGIN MODAL (when hosted online without token) ================= -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-5 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <i data-lucide="key-round" class="w-5 h-5"></i>
+        </div>
+        <button id="btnCloseAdminLogin" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <h3 class="text-base font-semibold text-slate-900">Башкы аккаунтка кирүү</h3>
+      <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+        Файл жүктөө жана өчүрүү үчүн өзүңүздүн GitHub Token ачкычыңызды киргизиңиз. Башка компьютерлерде кирүүнүн кереги жок — «Конок» режиминде баары ачылат.
+      </p>
+      <div class="mt-4">
+        <label for="quickTokenInput" class="block text-xs font-medium text-slate-700 mb-1">GitHub Token</label>
+        <input id="quickTokenInput" type="password" placeholder="ghp_... же github_pat_..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+      </div>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="btnCancelAdminLogin" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">
+          Жокко чыгаруу
+        </button>
+        <button id="btnVerifyAdminLogin" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white">
+          Кирүү
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CLOUD / GITHUB SYNC & DEPLOY MODAL ================= -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-semibold text-slate-900">Онлайн булут жана Chrome'го чыгаруу</h3>
+        </div>
+        <button id="btnCloseCloud" type="button" aria-label="Жабуу" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Tabs inside Cloud Modal -->
+      <div class="px-5 pt-3 border-b border-slate-100 flex items-center gap-2">
+        <button id="tabCloudSettings" type="button" class="pb-2.5 px-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 transition-colors">
+          GitHub жөндөөсү
+        </button>
+        <button id="tabCloudGuide" type="button" class="pb-2.5 px-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors">
+          Сайтка чыгаруу нускамасы (4 кадам)
+        </button>
+      </div>
+
+      <!-- Tab 1: Settings -->
+      <div id="panelCloudSettings" class="p-5 space-y-4">
+        <div id="cloudStatusBox" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          GitHub репозиторийин байласаңыз, <strong>Башкы аккаунттан</strong> жүктөгөн ар бир HTML файл онлайн сакталат да, университеттин чоң экранынан эч кандай кирүүсүз эле ачылат.
+        </div>
+
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ghOwner" class="block text-xs font-medium text-slate-700 mb-1">GitHub колдонуучу аты</label>
+              <input id="ghOwner" type="text" placeholder="Мисалы: akimjanov" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label for="ghRepo" class="block text-xs font-medium text-slate-700 mb-1">Репозиторий аты</label>
+              <input id="ghRepo" type="text" placeholder="Мисалы: srs-portal" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+          <div>
+            <label for="ghToken" class="block text-xs font-medium text-slate-700 mb-1">
+              Башкы аккаунт ачкычы (GitHub Token — жүктөө үчүн гана)
+            </label>
+            <input id="ghToken" type="password" placeholder="ghp_... же github_pat_..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+            <p class="text-[11px] text-slate-400 mt-1">
+              Токен сиздин гана браузериңизде сакталат, башкаларга көрүнбөйт.
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="btnExportJson" type="button" class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
+              Экспорт
+            </button>
+            <label class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
+              Импорт
+              <input id="importJsonInput" type="file" accept=".json" class="hidden">
+            </label>
+            <button id="btnDisconnectCloud" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
+              Ажыратуу
+            </button>
+          </div>
+          <button id="btnSaveCloud" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i>
+            <span>Сактоо жана байлоо</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 2: 4-Step Deploy Guide -->
+      <div id="panelCloudGuide" class="p-5 space-y-4 hidden">
+        <ol class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <li class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-semibold flex items-center justify-center shrink-0">1</span>
+            <span><strong>GitHub.com</strong> сайтына кирип, жаңы <strong>Public</strong> репозиторий түзүңүз (мисалы <code class="px-1 py-0.5 bg-slate-100 rounded">srs</code>).</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-semibold flex items-center justify-center shrink-0">2</span>
+            <span>Төмөндөгү баскычтан даяр <strong>index.html</strong> файлын жүктөп алып, репозиторийге кошуңуз (<em>Add file → Upload files → Commit</em>).</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-semibold flex items-center justify-center shrink-0">3</span>
+            <span>Репозиторийдин <strong>Settings → Pages → Branch: main → Save</strong> бөлүмүн иштетиңиз. 1 мүнөттө Chrome'дон ачылуучу шилтемеңиз даяр болот!</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-semibold flex items-center justify-center shrink-0">4</span>
+            <span>Өз компьютериңизде GitHub → <em>Settings → Developer settings → Personal access tokens</em> аркылуу токен алып, «GitHub жөндөөсүнө» бир жолу сактап коюңуз. Башка аккаунттардан токенсиз эле ачып көрө бересиз.</span>
+          </li>
+        </ol>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">Токен файлдын ичине кошулбайт (коопсуз).</span>
+          <button id="btnDownloadIndexHtml" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>index.html жүктөп алуу</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // Optional pre-baked public repo info (auto-filled when downloaded, or auto-detected on *.github.io)
+    const PRESET_CLOUD = { owner: "__PRESET_OWNER__", repo: "__PRESET_REPO__" };
+
+    // ================= DEFAULT SAMPLE DATA (Local preview only) =================
+    const SAMPLE_HTML_1 = `<!DOCTYPE html><html lang="ky"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Үлгү СРС</title><style>body{font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f8fafc;color:#0f172a;text-align:center;padding:24px}.box{max-width:480px;background:#fff;padding:32px;border-radius:20px;border:1px solid #e2e8f0;box-shadow:0 10px 30px rgba(15,23,42,.06)}h1{font-size:22px;margin:0 0 8px}p{color:#475569;font-size:14px;line-height:1.6;margin:0}</style></head><body><div class="box"><h1>СРС №1 — Үлгү HTML файл</h1><p>Бул дизайнды текшерүү үчүн коюлган жөнөкөй үлгү. «+ HTML файл» баскычы аркылуу өзүңүздүн симулятор же презентация файлыңызды жүктөсөңүз, ал так ушундай толук экранда ачылат.</p></div></body></html>`;
+
+    const SAMPLE_HTML_2 = `<!DOCTYPE html><html lang="ky"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Үлгү СРС 2</title><style>body{font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0f172a;color:#f8fafc;text-align:center;padding:24px}.box{max-width:480px;background:#1e293b;padding:32px;border-radius:20px;border:1px solid #334155}h1{font-size:22px;margin:0 0 8px}p{color:#cbd5e1;font-size:14px;line-height:1.6;margin:0}</style></head><body><div class="box"><h1>Лабораториялык иш №2 — Үлгү</h1><p>Сиз жүктөгөн ар бир HTML файл өзүнүн стили жана скрипттери менен толук иштейт. Жогорку панелди жашырып, чоң экранда көрсөтө аласыз.</p></div></body></html>`;
+
+    const DEFAULT_ITEMS = [
+      {
+        id: 'sample-1',
+        title: 'СРС №1 — Механика симулятору (үлгү)',
+        subject: 'Физика',
+        description: 'Дизайнды көрүү үчүн коюлган үлгү файл. Өчүрүп салсаңыз болот.',
+        fileName: 'srs_1_ulgu.html',
+        size: SAMPLE_HTML_1.length,
+        date: '28.11.2026',
+        isSample: true,
+        htmlContent: SAMPLE_HTML_1
+      },
+      {
+        id: 'sample-2',
+        title: 'Лабораториялык иш №2 (үлгү)',
+        subject: 'Информатика',
+        description: 'Толук экран режимин текшерүү үчүн үлгү HTML барак.',
+        fileName: 'lab_2_ulgu.html',
+        size: SAMPLE_HTML_2.length,
+        date: '28.11.2026',
+        isSample: true,
+        htmlContent: SAMPLE_HTML_2
+      }
+    ];
+
+    const SUBJECT_STYLES = {
+      'Физика': 'bg-blue-50 text-blue-700 border-blue-100',
+      'Информатика': 'bg-indigo-50 text-indigo-700 border-indigo-100',
+      'Математика': 'bg-violet-50 text-violet-700 border-violet-100',
+      'Электроника': 'bg-amber-50 text-amber-700 border-amber-100',
+      'Инженерия': 'bg-emerald-50 text-emerald-700 border-emerald-100',
+      'Башка': 'bg-slate-100 text-slate-700 border-slate-200'
+    };
+
+    let state = {
+      role: 'admin', // 'admin' | 'guest'
+      items: [],
+      searchQuery: '',
+      activeSubject: 'Баары',
+      pendingFile: null, // { name, size, content }
+      editingItemId: null,
+      pendingDeleteId: null,
+      activeViewerItem: null,
+      cloudConfig: { owner: '', repo: '', token: '' },
+      isCloudActive: false,
+      manifestSha: null
+    };
+
+    // ================= UTF-8 SAFE BASE64 =================
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    // ================= GITHUB CLOUD API =================
+    function detectGitHubPagesRepo() {
+      try {
+        const host = window.location.hostname || '';
+        if (host.endsWith('.github.io')) {
+          const owner = host.replace('.github.io', '');
+          const segs = (window.location.pathname || '').split('/').filter(Boolean);
+          const repo = segs.length > 0 ? segs[0] : `${owner}.github.io`;
+          return { owner, repo };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function ghHeaders(includeAuth = true) {
+      const h = { 'Accept': 'application/vnd.github+json' };
+      if (includeAuth && state.cloudConfig.token) {
+        h['Authorization'] = `Bearer ${state.cloudConfig.token}`;
+      }
+      return h;
+    }
+
+    async function fetchCloudManifest() {
+      const { owner, repo } = state.cloudConfig;
+      if (!owner || !repo) return false;
+
+      document.getElementById('loadingState').classList.remove('hidden');
+      try {
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/srs_data/manifest.json?t=${Date.now()}`;
+        const res = await fetch(url, { headers: ghHeaders(Boolean(state.cloudConfig.token)) });
+        if (res.status === 404) {
+          state.items = [];
+          state.manifestSha = null;
+          state.isCloudActive = true;
+          return true;
+        }
+        if (!res.ok) throw new Error('GitHub жооп берген жок: ' + res.status);
+        const data = await res.json();
+        state.manifestSha = data.sha;
+        const decoded = fromBase64Utf8(data.content || '');
+        const list = JSON.parse(decoded);
+        state.items = Array.isArray(list) ? list : [];
+        state.isCloudActive = true;
+        return true;
+      } catch (err) {
+        showToast('Булуттан жүктөөдө ката кетти. Интернетти же жөндөөнү текшериңиз.', 'error');
+        return false;
+      } finally {
+        document.getElementById('loadingState').classList.add('hidden');
+      }
+    }
+
+    async function fetchCloudHtmlFile(item) {
+      if (item.htmlContent) return item.htmlContent;
+      const { owner, repo } = state.cloudConfig;
+      if (!owner || !repo || !item.storagePath) return '';
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${item.storagePath}?t=${Date.now()}`;
+        const res = await fetch(apiUrl, { headers: ghHeaders(Boolean(state.cloudConfig.token)) });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.content) {
+            item.htmlContent = fromBase64Utf8(data.content);
+            return item.htmlContent;
+          }
+          if (data.download_url) {
+            const rawRes = await fetch(data.download_url);
+            if (rawRes.ok) {
+              item.htmlContent = await rawRes.text();
+              return item.htmlContent;
+            }
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/main/${item.storagePath}?t=${Date.now()}`;
+        const res = await fetch(rawUrl);
+        if (res.ok) {
+          item.htmlContent = await res.text();
+          return item.htmlContent;
+        }
+      } catch (e) {}
+
+      throw new Error('HTML файлды булуттан окуу мүмкүн болгон жок');
+    }
+
+    async function ghPutFile(path, textContent, message, existingSha = null) {
+      const { owner, repo, token } = state.cloudConfig;
+      if (!owner || !repo || !token) throw new Error('Токен жок');
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+      const body = {
+        message,
+        content: toBase64Utf8(textContent)
+      };
+      if (existingSha) body.sha = existingSha;
+
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || 'Жүктөө катасы');
+      }
+      return await res.json();
+    }
+
+    async function ghDeleteFile(path, message) {
+      const { owner, repo, token } = state.cloudConfig;
+      if (!owner || !repo || !token) return;
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+      const getRes = await fetch(url, { headers: ghHeaders(true) });
+      if (!getRes.ok) return;
+      const data = await getRes.json();
+      if (!data.sha) return;
+      await fetch(url, {
+        method: 'DELETE',
+        headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, sha: data.sha })
+      });
+    }
+
+    async function saveCloudManifest(commitMessage) {
+      const lightList = state.items.map(item => ({
+        id: item.id,
+        title: item.title,
+        subject: item.subject,
+        description: item.description || '',
+        fileName: item.fileName,
+        size: item.size,
+        date: item.date,
+        storagePath: item.storagePath
+      }));
+      const res = await ghPutFile(
+        'srs_data/manifest.json',
+        JSON.stringify(lightList, null, 2),
+        commitMessage,
+        state.manifestSha
+      );
+      if (res && res.content && res.content.sha) {
+        state.manifestSha = res.content.sha;
+      }
+    }
+
+    // ================= LOCAL STORAGE (IndexedDB with safe fallback) =================
+    const DB_NAME = 'srs_portal_db_v1';
+    const STORE_NAME = 'files';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        try {
+          if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function loadItemsFromDB() {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveItemToDB(item) {
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function deleteItemFromDB(id) {
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    function loadCloudConfig() {
+      let saved = { owner: '', repo: '', token: '' };
+      try {
+        const raw = localStorage.getItem('srs_portal_cloud');
+        if (raw) saved = { ...saved, ...JSON.parse(raw) };
+      } catch (e) {}
+
+      const detected = detectGitHubPagesRepo();
+      const presetOwner = PRESET_CLOUD.owner.startsWith('__') ? '' : PRESET_CLOUD.owner;
+      const presetRepo = PRESET_CLOUD.repo.startsWith('__') ? '' : PRESET_CLOUD.repo;
+
+      state.cloudConfig = {
+        owner: saved.owner || presetOwner || (detected ? detected.owner : ''),
+        repo: saved.repo || presetRepo || (detected ? detected.repo : ''),
+        token: saved.token || ''
+      };
+    }
+
+    function saveCloudConfig(cfg) {
+      state.cloudConfig = cfg;
+      try {
+        localStorage.setItem('srs_portal_cloud', JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    // ================= HELPERS =================
+    function formatBytes(bytes) {
+      if (!bytes || bytes < 1024) return (bytes || 0) + ' Б';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' КБ';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' МБ';
+    }
+
+    function getTodayFormatted() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colorClass = type === 'error'
+        ? 'bg-red-600 text-white border-red-700'
+        : 'bg-slate-900 text-white border-slate-800';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 fade-in ${colorClass}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    // ================= RENDER =================
+    function getFilteredItems() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.items.filter(item => {
+        const matchSubj = state.activeSubject === 'Баары' || item.subject === state.activeSubject;
+        const matchQuery = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.subject.toLowerCase().includes(q) ||
+          (item.description || '').toLowerCase().includes(q) ||
+          (item.fileName || '').toLowerCase().includes(q);
+        return matchSubj && matchQuery;
+      });
+    }
+
+    function renderCloudStatusUI() {
+      const dot = document.getElementById('cloudDot');
+      const syncBtn = document.getElementById('btnSyncNow');
+      const storageDot = document.getElementById('storageDot');
+      const storageText = document.getElementById('storageText');
+      const disconnectBtn = document.getElementById('btnDisconnectCloud');
+
+      if (state.isCloudActive && state.cloudConfig.owner && state.cloudConfig.repo) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        syncBtn.classList.remove('hidden');
+        storageDot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500';
+        storageText.textContent = `Онлайн булут: ${state.cloudConfig.owner}/${state.cloudConfig.repo}`;
+        disconnectBtn.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        syncBtn.classList.add('hidden');
+        storageDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        storageText.textContent = 'Жергиликтүү сактагыч даяр';
+        disconnectBtn.classList.add('hidden');
+      }
+    }
+
+    function renderRoleUI() {
+      const isAdmin = state.role === 'admin';
+      const btnAdmin = document.getElementById('btnRoleAdmin');
+      const btnGuest = document.getElementById('btnRoleGuest');
+      const btnUpload = document.getElementById('btnOpenUpload');
+      const btnEmptyUpload = document.getElementById('btnEmptyUpload');
+      const banner = document.getElementById('roleBanner');
+      const bannerText = document.getElementById('roleBannerText');
+
+      if (isAdmin) {
+        btnAdmin.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm';
+        btnGuest.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        btnUpload.classList.remove('hidden');
+        btnEmptyUpload.classList.remove('hidden');
+        banner.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100 mb-2.5';
+        banner.firstElementChild.className = 'w-1.5 h-1.5 rounded-full bg-blue-600';
+        bannerText.textContent = state.isCloudActive
+          ? 'Башкы аккаунт (Онлайн) — жүктөлгөн файлдар бардык жерден көрүнөт'
+          : 'Башкы аккаунт — файл жүктөө жана башкаруу ачык';
+      } else {
+        btnGuest.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm';
+        btnAdmin.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        btnUpload.classList.add('hidden');
+        btnEmptyUpload.classList.add('hidden');
+        banner.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-100 mb-2.5';
+        banner.firstElementChild.className = 'w-1.5 h-1.5 rounded-full bg-emerald-600';
+        bannerText.textContent = 'Конок режими — көрүү жана презентация үчүн гана';
+      }
+    }
+
+    function renderSubjectFilters() {
+      const container = document.getElementById('subjectFilters');
+      const subjects = ['Баары', ...new Set(state.items.map(i => i.subject))];
+      if (!subjects.includes(state.activeSubject)) {
+        state.activeSubject = 'Баары';
+      }
+
+      container.innerHTML = subjects.map(subj => {
+        const active = subj === state.activeSubject;
+        const cls = active
+          ? 'bg-slate-900 text-white border-slate-900'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        return `<button type="button" data-subject="${escapeHtml(subj)}"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap ${cls}">
+          ${escapeHtml(subj)}
+        </button>`;
+      }).join('');
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('filesGrid');
+      const empty = document.getElementById('emptyState');
+      const totalCount = document.getElementById('totalCount');
+      const filtered = getFilteredItems();
+
+      totalCount.textContent = String(state.items.length);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        document.getElementById('emptyTitle').textContent = state.searchQuery
+          ? 'Эч нерсе табылган жок'
+          : 'Азырынча файл жок';
+        document.getElementById('emptyDesc').textContent = state.searchQuery
+          ? 'Башка сөз менен издеп көрүңүз же чыпканы тазалаңыз.'
+          : (state.role === 'admin'
+            ? 'Биринчи СРС ишиңизди кошуу үчүн «+ HTML файл» баскычын басыңыз.'
+            : 'Бул бөлүмгө азырынча файл жүктөлө элек.');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      const cardsHtml = filtered.map(item => {
+        const subjStyle = SUBJECT_STYLES[item.subject] || SUBJECT_STYLES['Башка'];
+        const sampleTag = item.isSample
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-500">Үлгү</span>`
+          : '';
+        const editBtn = state.role === 'admin'
+          ? `<button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" title="Аталышын оңдоо"
+              class="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>`
+          : '';
+        const deleteBtn = state.role === 'admin'
+          ? `<button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" title="Өчүрүү"
+              class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>`
+          : '';
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between card-hover">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-medium border ${subjStyle}">
+                    ${escapeHtml(item.subject)}
+                  </span>
+                  ${sampleTag}
+                </div>
+                <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(item.date)}</span>
+              </div>
+
+              <h3 class="text-base font-semibold text-slate-900 leading-snug line-clamp-2">
+                ${escapeHtml(item.title)}
+              </h3>
+              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 min-h-[2rem]">
+                ${escapeHtml(item.description || 'HTML форматындагы интерактивдүү СРС иши.')}
+              </p>
+
+              <div class="mt-3.5 flex items-center gap-2 text-[11px] text-slate-400">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-100 text-slate-600 font-medium max-w-[180px] truncate">
+                  <i data-lucide="file-code" class="w-3 h-3 text-blue-500 shrink-0"></i>
+                  <span class="truncate">${escapeHtml(item.fileName)}</span>
+                </span>
+                <span class="shrink-0">${formatBytes(item.size)}</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
+              <button type="button" data-action="open" data-id="${escapeHtml(item.id)}"
+                class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-medium transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Ачуу</span>
+              </button>
+              <button type="button" data-action="newtab" data-id="${escapeHtml(item.id)}" title="Жаңы терезеде ачуу"
+                class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </button>
+              ${editBtn}
+              ${deleteBtn}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const addCardHtml = state.role === 'admin'
+        ? `<button type="button" data-action="quick-upload"
+            class="min-h-[210px] rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all p-5 flex flex-col items-center justify-center text-center group">
+            <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 group-hover:border-blue-200 group-hover:text-blue-600 text-slate-500 flex items-center justify-center shadow-sm mb-2.5 transition-colors">
+              <i data-lucide="plus" class="w-5 h-5"></i>
+            </div>
+            <span class="text-sm font-semibold text-slate-700 group-hover:text-blue-700">+ HTML файл</span>
+            <span class="text-xs text-slate-400 mt-0.5">Жаңы СРС же симулятор кошуу</span>
+          </button>`
+        : '';
+
+      grid.innerHTML = cardsHtml + addCardHtml;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderCloudStatusUI();
+      renderRoleUI();
+      renderSubjectFilters();
+      renderGrid();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ================= MODALS & ACTIONS =================
+    function openUploadModal(editItem = null) {
+      if (state.role !== 'admin') return;
+      state.pendingFile = null;
+      state.editingItemId = editItem ? editItem.id : null;
+
+      document.getElementById('uploadForm').reset();
+      const dropZone = document.getElementById('dropZone');
+      const titleEl = document.getElementById('uploadModalTitle');
+      const btnSubmitText = document.getElementById('btnSubmitText');
+
+      if (editItem) {
+        titleEl.textContent = 'Маалыматты оңдоо';
+        btnSubmitText.textContent = 'Өзгөртүүнү сактоо';
+        dropZone.classList.add('hidden');
+        document.getElementById('inputTitle').value = editItem.title || '';
+        const selectEl = document.getElementById('inputSubject');
+        const options = Array.from(selectEl.options).map(o => o.value);
+        if (options.includes(editItem.subject)) {
+          selectEl.value = editItem.subject;
+          document.getElementById('inputCustomSubject').value = '';
+        } else {
+          selectEl.value = 'Башка';
+          document.getElementById('inputCustomSubject').value = editItem.subject || '';
+        }
+        document.getElementById('inputDesc').value = editItem.description || '';
+      } else {
+        titleEl.textContent = '+ HTML файл жүктөө';
+        btnSubmitText.textContent = state.isCloudActive ? 'Булутка жүктөө' : 'Сайтка жүктөө';
+        dropZone.classList.remove('hidden');
+        document.getElementById('dropZoneEmpty').classList.remove('hidden');
+        document.getElementById('dropZoneSelected').classList.add('hidden');
+      }
+
+      document.getElementById('uploadModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeUploadModal() {
+      state.editingItemId = null;
+      document.getElementById('uploadModal').classList.add('hidden');
+    }
+
+    function handleFileSelection(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.html') && !file.name.toLowerCase().endsWith('.htm')) {
+        showToast('HTML (.html же .htm) файл тандаңыз', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.pendingFile = {
+          name: file.name,
+          size: file.size,
+          content: String(e.target.result || '')
+        };
+        document.getElementById('dropZoneEmpty').classList.add('hidden');
+        document.getElementById('dropZoneSelected').classList.remove('hidden');
+        document.getElementById('selectedFileName').textContent = file.name;
+        document.getElementById('selectedFileSize').textContent = formatBytes(file.size);
+
+        const titleInput = document.getElementById('inputTitle');
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.(html|htm)$/i, '').replace(/[_-]+/g, ' ');
+        }
+        if (window.lucide) lucide.createIcons();
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    async function openInViewer(item) {
+      state.activeViewerItem = item;
+      document.getElementById('viewerTitle').textContent = item.title;
+      document.getElementById('viewerSubject').textContent = item.subject;
+      document.getElementById('viewerToolbar').classList.remove('hidden');
+      document.getElementById('btnShowToolbar').classList.add('hidden');
+      document.getElementById('viewerModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) lucide.createIcons();
+
+      const frame = document.getElementById('viewerFrame');
+      const loader = document.getElementById('viewerLoading');
+      frame.srcdoc = '';
+
+      try {
+        loader.classList.remove('hidden');
+        const html = await fetchCloudHtmlFile(item);
+        frame.srcdoc = html;
+      } catch (err) {
+        showToast(err.message || 'Файлды ачуу мүмкүн болгон жок', 'error');
+        closeViewer();
+      } finally {
+        loader.classList.add('hidden');
+      }
+    }
+
+    function closeViewer() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      document.getElementById('viewerModal').classList.add('hidden');
+      document.getElementById('viewerFrame').srcdoc = '';
+      state.activeViewerItem = null;
+      document.body.style.overflow = '';
+    }
+
+    async function openInNewTab(item) {
+      try {
+        if (state.isCloudActive && item.storagePath && window.location.hostname.endsWith('.github.io')) {
+          window.open(item.storagePath, '_blank', 'noopener');
+          return;
+        }
+        const html = await fetchCloudHtmlFile(item);
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank', 'noopener');
+      } catch (e) {
+        showToast('Жаңы терезеде ачуу мүмкүн болгон жок', 'error');
+      }
+    }
+
+    function openDeleteModal(item) {
+      state.pendingDeleteId = item.id;
+      document.getElementById('deleteFileName').textContent = `«${item.title}» файлы тизмеден өчүрүлөт.`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      state.pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    function switchCloudTab(tab) {
+      const isSettings = tab === 'settings';
+      document.getElementById('panelCloudSettings').classList.toggle('hidden', !isSettings);
+      document.getElementById('panelCloudGuide').classList.toggle('hidden', isSettings);
+      document.getElementById('tabCloudSettings').className = isSettings
+        ? 'pb-2.5 px-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 transition-colors'
+        : 'pb-2.5 px-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors';
+      document.getElementById('tabCloudGuide').className = !isSettings
+        ? 'pb-2.5 px-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 transition-colors'
+        : 'pb-2.5 px-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors';
+    }
+
+    function openCloudModal() {
+      document.getElementById('ghOwner').value = state.cloudConfig.owner || '';
+      document.getElementById('ghRepo').value = state.cloudConfig.repo || '';
+      document.getElementById('ghToken').value = state.cloudConfig.token || '';
+      switchCloudTab('settings');
+      document.getElementById('cloudModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+    }
+
+    function downloadDeployableIndexHtml() {
+      const owner = (document.getElementById('ghOwner').value || state.cloudConfig.owner || '').trim();
+      const repo = (document.getElementById('ghRepo').value || state.cloudConfig.repo || '').trim();
+      const clone = document.documentElement.cloneNode(true);
+      const modal = clone.querySelector('#cloudModal');
+      if (modal) modal.classList.add('hidden');
+      let html = '<!DOCTYPE html>\n' + clone.outerHTML;
+      if (owner && repo) {
+        html = html.replace('__PRESET_OWNER__', owner).replace('__PRESET_REPO__', repo);
+      }
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('index.html жүктөлдү! Эми GitHub репозиторийиңизге салыңыз.', 'success');
+    }
+
+    // ================= EVENT LISTENERS =================
+    document.getElementById('btnRoleAdmin').addEventListener('click', () => {
+      if (state.isCloudActive && !state.cloudConfig.token) {
+        document.getElementById('quickTokenInput').value = '';
+        document.getElementById('adminLoginModal').classList.remove('hidden');
+        return;
+      }
+      state.role = 'admin';
+      renderAll();
+      showToast('Башкы аккаунт режими жандырылды');
+    });
+
+    document.getElementById('btnRoleGuest').addEventListener('click', () => {
+      state.role = 'guest';
+      renderAll();
+      showToast('Конок режими — көрүү үчүн гана');
+    });
+
+    // Admin Login Modal
+    document.getElementById('btnCloseAdminLogin').addEventListener('click', () => {
+      document.getElementById('adminLoginModal').classList.add('hidden');
+    });
+    document.getElementById('btnCancelAdminLogin').addEventListener('click', () => {
+      document.getElementById('adminLoginModal').classList.add('hidden');
+    });
+    document.getElementById('btnVerifyAdminLogin').addEventListener('click', async () => {
+      const token = document.getElementById('quickTokenInput').value.trim();
+      if (!token) {
+        showToast('GitHub Token киргизиңиз', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('https://api.github.com/user', {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error('Токен туура эмес');
+        saveCloudConfig({ ...state.cloudConfig, token });
+        state.role = 'admin';
+        document.getElementById('adminLoginModal').classList.add('hidden');
+        renderAll();
+        showToast('Башкы аккаунтка ийгиликтүү кирдиңиз!', 'success');
+      } catch (e) {
+        showToast('Токен туура эмес же мөөнөтү бүткөн', 'error');
+      }
+    });
+
+    document.getElementById('btnSyncNow').addEventListener('click', async () => {
+      const ok = await fetchCloudManifest();
+      if (ok) {
+        renderAll();
+        showToast('Булуттан жаңыланды', 'success');
+      }
+    });
+
+    document.getElementById('btnOpenUpload').addEventListener('click', () => openUploadModal(null));
+    document.getElementById('btnEmptyUpload').addEventListener('click', () => openUploadModal(null));
+    document.getElementById('btnCloseUpload').addEventListener('click', closeUploadModal);
+    document.getElementById('btnCancelUpload').addEventListener('click', closeUploadModal);
+
+    // Search
+    const searchInput = document.getElementById('searchInput');
+    const btnClearSearch = document.getElementById('btnClearSearch');
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+      renderGrid();
+    });
+    btnClearSearch.addEventListener('click', () => {
+      state.searchQuery = '';
+      searchInput.value = '';
+      btnClearSearch.classList.add('hidden');
+      renderGrid();
+    });
+
+    // Subject Filter Delegation
+    document.getElementById('subjectFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-subject]');
+      if (!btn) return;
+      state.activeSubject = btn.dataset.subject;
+      renderSubjectFilters();
+      renderGrid();
+    });
+
+    // Grid Actions Delegation
+    document.getElementById('filesGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === 'quick-upload') {
+        openUploadModal(null);
+        return;
+      }
+      const item = state.items.find(i => i.id === btn.dataset.id);
+      if (!item) return;
+      if (action === 'open') openInViewer(item);
+      if (action === 'newtab') openInNewTab(item);
+      if (action === 'edit') openUploadModal(item);
+      if (action === 'delete') openDeleteModal(item);
+    });
+
+    // Dropzone
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFileSelection(e.target.files[0]);
+      }
+    });
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dropzone-active');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dropzone-active');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dropzone-active');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileSelection(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Upload / Edit Form Submit
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('inputTitle').value.trim();
+      if (!title) {
+        showToast('Иштин аталышын жазыңыз', 'error');
+        return;
+      }
+      const customSubj = document.getElementById('inputCustomSubject').value.trim();
+      const subject = customSubj || document.getElementById('inputSubject').value;
+      const description = document.getElementById('inputDesc').value.trim();
+
+      const submitBtn = document.getElementById('btnSubmitUpload');
+      const submitText = document.getElementById('btnSubmitText');
+      const origText = submitText.textContent;
+
+      if (state.editingItemId) {
+        const idx = state.items.findIndex(i => i.id === state.editingItemId);
+        if (idx === -1) return;
+        const updated = { ...state.items[idx], title, subject, description };
+        state.items[idx] = updated;
+
+        if (state.isCloudActive && state.cloudConfig.token) {
+          try {
+            submitBtn.disabled = true;
+            submitText.textContent = 'Сакталууда...';
+            await saveCloudManifest(`Update: ${title}`);
+            closeUploadModal();
+            renderAll();
+            showToast('Булутта жаңыланды!', 'success');
+          } catch (err) {
+            showToast('Булутка сактоодо ката: ' + err.message, 'error');
+          } finally {
+            submitBtn.disabled = false;
+            submitText.textContent = origText;
+          }
+        } else {
+          await saveItemToDB(updated);
+          closeUploadModal();
+          renderAll();
+          showToast('Өзгөртүүлөр сакталды!', 'success');
+        }
+        return;
+      }
+
+      if (!state.pendingFile) {
+        showToast('Алгач HTML файл тандаңыз', 'error');
+        return;
+      }
+
+      const newId = 'srs-' + Date.now();
+      const storagePath = `srs_data/${newId}.html`;
+      const newItem = {
+        id: newId,
+        title,
+        subject,
+        description,
+        fileName: state.pendingFile.name,
+        size: state.pendingFile.size,
+        date: getTodayFormatted(),
+        isSample: false,
+        storagePath,
+        htmlContent: state.pendingFile.content
+      };
+
+      if (state.isCloudActive && state.cloudConfig.token) {
+        try {
+          submitBtn.disabled = true;
+          submitText.textContent = 'Булутка жүктөлүүдө...';
+          await ghPutFile(storagePath, newItem.htmlContent, `Add ${newItem.fileName}`);
+          state.items.unshift(newItem);
+          await saveCloudManifest(`Add ${title} to manifest`);
+          closeUploadModal();
+          renderAll();
+          showToast('HTML файл GitHub булутуна жүктөлдү!', 'success');
+        } catch (err) {
+          showToast('Жүктөөдө ката: ' + err.message, 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitText.textContent = origText;
+        }
+      } else {
+        state.items.unshift(newItem);
+        await saveItemToDB(newItem);
+        closeUploadModal();
+        renderAll();
+        showToast('HTML файл ийгиликтүү жүктөлдү!', 'success');
+      }
+    });
+
+    // Delete Modal
+    document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteModal);
+    document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+      if (!state.pendingDeleteId) return;
+      const id = state.pendingDeleteId;
+      const item = state.items.find(i => i.id === id);
+      const btn = document.getElementById('btnConfirmDelete');
+
+      if (state.isCloudActive && state.cloudConfig.token && item) {
+        try {
+          btn.disabled = true;
+          btn.textContent = 'Өчүрүлүүдө...';
+          if (item.storagePath) {
+            await ghDeleteFile(item.storagePath, `Delete ${item.fileName}`);
+          }
+          state.items = state.items.filter(i => i.id !== id);
+          await saveCloudManifest(`Remove ${item.title}`);
+          closeDeleteModal();
+          renderAll();
+          showToast('Файл булуттан өчүрүлдү');
+        } catch (err) {
+          showToast('Өчүрүүдө ката: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Ооба, өчүрүү';
+        }
+      } else {
+        state.items = state.items.filter(i => i.id !== id);
+        await deleteItemFromDB(id);
+        closeDeleteModal();
+        renderAll();
+        showToast('Файл өчүрүлдү');
+      }
+    });
+
+    // Viewer Controls
+    document.getElementById('btnCloseViewer').addEventListener('click', closeViewer);
+    document.getElementById('btnViewerNewTab').addEventListener('click', () => {
+      if (state.activeViewerItem) openInNewTab(state.activeViewerItem);
+    });
+    document.getElementById('btnViewerFullscreen').addEventListener('click', () => {
+      const modal = document.getElementById('viewerModal');
+      if (!document.fullscreenElement) {
+        if (modal.requestFullscreen) {
+          modal.requestFullscreen().catch(() => showToast('Толук экран режими бул терезеде чектелген'));
+        }
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+    document.getElementById('btnHideToolbar').addEventListener('click', () => {
+      document.getElementById('viewerToolbar').classList.add('hidden');
+      document.getElementById('btnShowToolbar').classList.remove('hidden');
+    });
+    document.getElementById('btnShowToolbar').addEventListener('click', () => {
+      document.getElementById('viewerToolbar').classList.remove('hidden');
+      document.getElementById('btnShowToolbar').classList.add('hidden');
+    });
+
+    // Cloud Modal & Tabs
+    document.getElementById('btnOpenCloud').addEventListener('click', openCloudModal);
+    document.getElementById('btnCloseCloud').addEventListener('click', closeCloudModal);
+    document.getElementById('tabCloudSettings').addEventListener('click', () => switchCloudTab('settings'));
+    document.getElementById('tabCloudGuide').addEventListener('click', () => switchCloudTab('guide'));
+    document.getElementById('btnDownloadIndexHtml').addEventListener('click', downloadDeployableIndexHtml);
+
+    document.getElementById('btnSaveCloud').addEventListener('click', async () => {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const token = document.getElementById('ghToken').value.trim();
+
+      if (!owner || !repo) {
+        showToast('Колдонуучу атын жана репозиторий атын жазыңыз', 'error');
+        return;
+      }
+
+      saveCloudConfig({ owner, repo, token });
+      const ok = await fetchCloudManifest();
+      if (ok) {
+        state.role = token ? 'admin' : 'guest';
+        closeCloudModal();
+        renderAll();
+        showToast('GitHub булуту ийгиликтүү байланды!', 'success');
+      }
+    });
+
+    document.getElementById('btnDisconnectCloud').addEventListener('click', async () => {
+      saveCloudConfig({ owner: '', repo: '', token: '' });
+      state.isCloudActive = false;
+      state.manifestSha = null;
+      state.role = 'admin';
+      const stored = await loadItemsFromDB();
+      state.items = stored && stored.length > 0 ? stored : [...DEFAULT_ITEMS];
+      closeCloudModal();
+      renderAll();
+      showToast('Булут ажыратылды, жергиликтүү режимге өттү');
+    });
+
+    // Export / Import JSON backup
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const dataStr = JSON.stringify(state.items, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'srs_portal_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Файлдар экспорттолду', 'success');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid');
+          for (const item of parsed) {
+            if (item && item.id && item.title && item.htmlContent) {
+              if (!state.items.some(existing => existing.id === item.id)) {
+                state.items.unshift(item);
+                await saveItemToDB(item);
+              }
+            }
+          }
+          renderAll();
+          closeCloudModal();
+          showToast('Файлдар ийгиликтүү импорттолду', 'success');
+        } catch (err) {
+          showToast('JSON файл туура эмес', 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('viewerModal').classList.contains('hidden')) closeViewer();
+        else if (!document.getElementById('uploadModal').classList.contains('hidden')) closeUploadModal();
+        else if (!document.getElementById('deleteModal').classList.contains('hidden')) closeDeleteModal();
+        else if (!document.getElementById('adminLoginModal').classList.contains('hidden')) {
+          document.getElementById('adminLoginModal').classList.add('hidden');
+        } else if (!document.getElementById('cloudModal').classList.contains('hidden')) closeCloudModal();
+      }
+    });
+
+    // ================= INIT =================
+    async function init() {
+      loadCloudConfig();
+
+      // If GitHub repo is configured or auto-detected on *.github.io, load from Cloud!
+      if (state.cloudConfig.owner && state.cloudConfig.repo) {
+        const ok = await fetchCloudManifest();
+        if (ok) {
+          state.role = state.cloudConfig.token ? 'admin' : 'guest';
+          renderAll();
+          return;
+        }
+      }
+
+      // Otherwise run in Local Mode (IndexedDB)
+      const stored = await loadItemsFromDB();
+      if (stored && stored.length > 0) {
+        state.items = stored.sort((a, b) => (b.id > a.id ? 1 : -1));
+      } else {
+        state.items = [...DEFAULT_ITEMS];
+        for (const item of DEFAULT_ITEMS) {
+          await saveItemToDB(item);
+        }
+      }
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
