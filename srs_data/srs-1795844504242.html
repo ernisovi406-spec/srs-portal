@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дүйнөдөгү эң ири ГЭСтер — Презентация, Симулятор жана Медиа</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    input[type="range"] { accent-color: #06b6d4; }
+    .slide-panel { display: none; }
+    .slide-panel.active { display: block; animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+  <!-- Жогорку навигация -->
+  <nav class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center font-extrabold text-white shadow">
+          ГЭС
+        </div>
+        <div>
+          <div class="text-sm font-bold text-white leading-tight">Дүйнөдөгү эң ири ГЭСтер</div>
+          <div class="text-xs text-slate-400">Студент: Акимжанов Н. · Интерактивдүү комплекс</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800" id="mainTabs">
+        <button data-tab="simulator" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white shadow transition">
+          ⚡ ГЭС симулятору
+        </button>
+        <button data-tab="presentation" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          📊 Презентация (10 барак)
+        </button>
+        <button data-tab="media" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          🎬 Сүрөт жана Анимация
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <!-- ==================== 1-БӨЛҮМ: СИМУЛЯТОР ==================== -->
+    <section id="tab-simulator" class="tab-section space-y-5">
+      <!-- Станциялар панели -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <div>
+          <h1 class="text-lg md:text-xl font-bold text-white">ГЭС жана генератордун интерактивдүү симулятору</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Суунун деңгээлин, агымын башкарып, турбина менен синхрондук генератордун ишин көрүңүз</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="presetButtons">
+          <button data-preset="three_gorges" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white shadow hover:bg-cyan-500 transition">
+            Үч капчыгай (22.5 ГВт)
+          </button>
+          <button data-preset="baihetan" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
+            Байхэтань (16 ГВт)
+          </button>
+          <button data-preset="itaipu" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
+            Итайпу (14 ГВт)
+          </button>
+          <button data-preset="toktogul" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
+            Токтогул ГЭСи (1.44 ГВт)
+          </button>
+        </div>
+      </div>
+
+      <!-- Симулятор торчосу -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Сол жак: Плотина + Генератор + Осциллограф -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 text-sm font-semibold text-slate-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Гидроузел: <span id="stationTitle" class="text-cyan-400">Үч капчыгай (Кытай)</span></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnWaterDown" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-200 transition">
+                  − Сууну азайтуу
+                </button>
+                <button id="btnWaterUp" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-950/70 hover:bg-sky-900 border border-sky-700/60 text-sky-200 transition">
+                  + Сууну көбөйтүү
+                </button>
+                <button id="toggleSpillway" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+                  Суу агызуу: <span id="spillwayStatus" class="text-slate-400">Жабык</span>
+                </button>
+              </div>
+            </div>
+            <div class="relative w-full overflow-hidden rounded-xl bg-slate-950 border border-slate-800">
+              <canvas id="damCanvas" class="w-full h-72 block"></canvas>
+            </div>
+          </div>
+
+          <!-- Генератордун кесилиши жана 3-фазалуу ток -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-semibold text-white">Синхрондук генератордун иштөө схемасы</h2>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 font-semibold" id="genRpmBadge">150 айл/мүн</span>
+                <span class="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-700/50 text-amber-300 font-semibold" id="genFreqBadge">50.0 Гц · 15.75 кВ</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div class="relative rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+                <canvas id="generatorCanvas" class="w-full h-56 block"></canvas>
+              </div>
+              <div class="space-y-3">
+                <div class="relative rounded-xl bg-slate-950 border border-slate-800 overflow-hidden p-2">
+                  <div class="text-[11px] text-slate-400 mb-1 flex justify-between">
+                    <span>Үч фазалуу өзгөрмө ток (3~ AC)</span>
+                    <span id="acAmpText" class="text-amber-400 font-semibold">100% амплитуда</span>
+                  </div>
+                  <canvas id="waveCanvas" class="w-full h-28 block"></canvas>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                    <div class="text-slate-400">Ротор (магнит)</div>
+                    <div id="rotorState" class="font-semibold text-cyan-400 mt-0.5">Активдүү айланууда</div>
+                  </div>
+                  <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+                    <div class="text-slate-400">Статор (оромо)</div>
+                    <div id="statorState" class="font-semibold text-amber-400 mt-0.5">ЭКК индукциясы</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Оң жак: Көрсөткүчтөр + Слайдерлер + График -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400">Учурдагы кубаттуулук</div>
+              <div id="kpiPower" class="text-2xl font-bold text-cyan-400 mt-1">22 440 МВт</div>
+              <div id="kpiPowerGw" class="text-xs text-slate-500">22.44 ГВт</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400">Жылдык иштеп чыгуу</div>
+              <div id="kpiAnnual" class="text-2xl font-bold text-emerald-400 mt-1">98.3 ТВт·с</div>
+              <div class="text-xs text-slate-500">50% жүктөмдө</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400">Турбинадагы суу агымы</div>
+              <div id="kpiFlow" class="text-xl font-bold text-sky-400 mt-1">22 500 м³/с</div>
+              <div id="kpiWaterLevel" class="text-xs text-slate-500">Суу деңгээли: 75%</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400">Камсыздалган үйлөр</div>
+              <div id="kpiHomes" class="text-xl font-bold text-amber-400 mt-1">32.8 млн</div>
+              <div class="text-xs text-slate-500">~3 000 кВт·с/жыл</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-xl">
+            <h2 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Сууну жана агрегаттарды башкаруу</h2>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="sliderWater" class="text-slate-300">Суу сактагычтагы суу деңгээли</label>
+                <span id="valWater" class="font-bold text-sky-300">75%</span>
+              </div>
+              <input id="sliderWater" type="range" min="15" max="100" step="1" value="75" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="sliderHead" class="text-slate-300">Суунун басымы / бийиктиги (H)</label>
+                <span id="valHead" class="font-bold text-cyan-400">113 м</span>
+              </div>
+              <input id="sliderHead" type="range" min="20" max="300" step="1" value="113" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="sliderFlow" class="text-slate-300">Суунун чыгымы (Q)</label>
+                <span id="valFlow" class="font-bold text-sky-400">22 500 м³/с</span>
+              </div>
+              <input id="sliderFlow" type="range" min="0" max="25000" step="50" value="22500" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="sliderEff" class="text-slate-300">Турбина жана генератор ПАК (η)</label>
+                <span id="valEff" class="font-bold text-emerald-400">90%</span>
+              </div>
+              <input id="sliderEff" type="range" min="70" max="95" step="1" value="90" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="sliderGate" class="text-slate-300">Тосмолордун ачылышы (жүктөм)</label>
+                <span id="valGate" class="font-bold text-amber-400">100%</span>
+              </div>
+              <input id="sliderGate" type="range" min="0" max="100" step="5" value="100" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <h2 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Дүйнөлүк гиганттар менен салыштыруу (МВт)</h2>
+            <div class="relative h-52">
+              <canvas id="compareChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2-БӨЛҮМ: ПРЕЗЕНТАЦИЯ (10 БАРАК) ==================== -->
+    <section id="tab-presentation" class="tab-section hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2">
+          <button id="prevSlide" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">◀ Артка</button>
+          <span id="slideCounter" class="text-xs font-semibold text-cyan-400 px-2">1 / 10 барак</span>
+          <button id="nextSlide" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white transition">Алга ▶</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="slideDots"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl min-h-[460px] flex flex-col justify-between">
+        <!-- 1-барак -->
+        <div class="slide-panel active relative min-h-[460px]" data-slide="1">
+          <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_16191864587926861486.jpg" alt="Ири ГЭС" class="absolute inset-0 w-full h-full object-cover opacity-45" />
+          <div class="relative z-10 p-8 md:p-14 flex flex-col justify-center min-h-[460px] bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-transparent">
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3">Дүйнөлүк гидроэнергетика</span>
+            <h2 class="text-3xl md:text-5xl font-extrabold text-white max-w-2xl leading-tight">Дүйнөдөгү эң ири ГЭСтер</h2>
+            <p class="text-base md:text-lg text-slate-200 mt-4 max-w-xl">Инженердик гиганттар, орнотулган кубаттуулук жана электр энергиясын өндүрүү принциби</p>
+            <div class="mt-8 pt-4 border-t border-slate-700/70 text-sm font-semibold text-cyan-300">Студент: Акимжанов Н.</div>
+          </div>
+        </div>
+
+        <!-- 2-барак -->
+        <div class="slide-panel p-8 md:p-12" data-slide="2">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Глобалдык масштаб</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white mt-1 mb-6">Дүйнөлүк энергосистемадагы ГЭСтердин ролу</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+              <div class="text-3xl font-extrabold text-cyan-400">1 400+ ГВт</div>
+              <div class="text-sm font-semibold text-white mt-2">Орнотулган кубаттуулук</div>
+              <div class="text-xs text-slate-400 mt-1">Дүйнө жүзү боюнча жалпы</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+              <div class="text-3xl font-extrabold text-emerald-400">4 500 ТВт·с</div>
+              <div class="text-sm font-semibold text-white mt-2">Жылдык өндүрүш</div>
+              <div class="text-xs text-slate-400 mt-1">Таза кайра жаралуучу энергия</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+              <div class="text-3xl font-extrabold text-sky-400">14,3%</div>
+              <div class="text-sm font-semibold text-white mt-2">Дүйнөлүк үлүш</div>
+              <div class="text-xs text-slate-400 mt-1">Жалпы электр өндүрүүдөн</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+              <div class="text-3xl font-extrabold text-amber-400">24%</div>
+              <div class="text-sm font-semibold text-white mt-2">КЭБ ичиндеги үлүш</div>
+              <div class="text-xs text-slate-400 mt-1">Эң ири таза энергия булагы</div>
+            </div>
+          </div>
+          <div class="mt-6 bg-cyan-950/40 border border-cyan-800/50 rounded-xl p-4 text-sm text-cyan-100">
+            Гидроэлектростанциялар калган бардык кайра жаралуучу энергия булактарын бирге алгандан да көп электр энергиясын өндүрөт.
+          </div>
+        </div>
+
+        <!-- 3-барак -->
+        <div class="slide-panel p-8 md:p-10" data-slide="3">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-5">
+              <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_11791488539845757985.jpg" alt="Үч капчыгай" class="w-full h-80 object-cover rounded-2xl border border-slate-700 shadow-lg" />
+            </div>
+            <div class="md:col-span-7 space-y-4">
+              <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Дүйнөдө 1-орун</span>
+              <h2 class="text-2xl md:text-3xl font-bold text-white">«Үч капчыгай» ГЭСи — абсолюттук рекордсмен</h2>
+              <ul class="space-y-2.5 text-sm text-slate-200 list-disc pl-5">
+                <li><strong>Жайгашкан жери:</strong> Янцзы дарыясы, Хубэй провинциясы, Кытай.</li>
+                <li><strong>Плотина көлөмү:</strong> бийиктиги 181 м, узундугу 2 335 м.</li>
+                <li><strong>Агрегаттар:</strong> 700 МВттан 32 турбина жана 50 МВттан 2 турбина.</li>
+                <li><strong>Милдеттери:</strong> энергия өндүрүү, суу ташкынынан коргоо, кеме жүрүү.</li>
+              </ul>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div class="text-2xl font-extrabold text-cyan-400">22 500 МВт</div>
+                  <div class="text-xs text-slate-400">Орнотулган кубаттуулук</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div class="text-2xl font-extrabold text-emerald-400">~100 ТВт·с</div>
+                  <div class="text-xs text-slate-400">Жылдык өндүрүш</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-барак -->
+        <div class="slide-panel p-8 md:p-10" data-slide="4">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Кубаттуулук рейтинги</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white mt-1 mb-4">Планетанын эң ири 8 ГЭСи (МВт)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-8 relative h-72 bg-slate-950 border border-slate-800 rounded-2xl p-3">
+              <canvas id="slideChart"></canvas>
+            </div>
+            <div class="md:col-span-4 space-y-3">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                <div class="text-3xl font-extrabold text-cyan-400">8дин 5и</div>
+                <div class="text-sm font-semibold text-white mt-1">Кытайда жайгашкан</div>
+                <div class="text-xs text-slate-400 mt-1">Янцзы дарыясынын каскады</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                <div class="text-3xl font-extrabold text-amber-400">7 ГЭС</div>
+                <div class="text-sm font-semibold text-white mt-1">10 000 МВттан жогору</div>
+                <div class="text-xs text-slate-400 mt-1">Өтө кубаттуу энергогиганттар</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-барак -->
+        <div class="slide-panel p-8 md:p-10" data-slide="5">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-7 space-y-4">
+              <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">2 жана 3-орундар</span>
+              <h2 class="text-2xl md:text-3xl font-bold text-white">Байхэтань жана Итайпу: дүйнөлүк лидерлер</h2>
+              <ul class="space-y-2.5 text-sm text-slate-200 list-disc pl-5">
+                <li><strong>Байхэтань (16 000 МВт):</strong> 1 000 МВттан 16 агрегат — дүйнөдөгү эң кубаттуу турбиналар.</li>
+                <li><strong>Арка плотинасы:</strong> бийиктиги 289 м, Цзиньша дарыясы (Кытай).</li>
+                <li><strong>Итайпу (14 000 МВт):</strong> Бразилия менен Парагвайдын Парана дарыясындагы биргелешкен станциясы.</li>
+                <li><strong>Мааниси:</strong> Парагвайдын электр муктаждыгынын ~90%ын, Бразилиянын 15%ын камсыздайт.</li>
+              </ul>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div class="text-2xl font-extrabold text-cyan-400">1 000 МВт</div>
+                  <div class="text-xs text-slate-400">1 турбинанын кубаты</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div class="text-2xl font-extrabold text-emerald-400">90%</div>
+                  <div class="text-xs text-slate-400">Парагвай энергиясы</div>
+                </div>
+              </div>
+            </div>
+            <div class="md:col-span-5">
+              <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_6953327493069564200.jpg" alt="Машина залы" class="w-full h-80 object-cover rounded-2xl border border-slate-700 shadow-lg" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 6-барак -->
+        <div class="slide-panel p-8 md:p-10" data-slide="6">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Жалпы таблица</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white mt-1 mb-5">Дүйнөдөгү эң ири ГЭСтердин мүнөздөмөсү</h2>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-950 text-cyan-300 uppercase text-xs">
+                <tr>
+                  <th class="px-4 py-3">№</th>
+                  <th class="px-4 py-3">Станция</th>
+                  <th class="px-4 py-3">Өлкө</th>
+                  <th class="px-4 py-3">Дарыя</th>
+                  <th class="px-4 py-3">Кубаттуулук</th>
+                  <th class="px-4 py-3">Ишке кирүү</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 bg-slate-900/60">
+                <tr><td class="px-4 py-2.5">1</td><td class="px-4 py-2.5 font-semibold text-white">Үч капчыгай</td><td class="px-4 py-2.5">Кытай</td><td class="px-4 py-2.5">Янцзы</td><td class="px-4 py-2.5 font-bold text-cyan-400">22 500 МВт</td><td class="px-4 py-2.5">2012</td></tr>
+                <tr><td class="px-4 py-2.5">2</td><td class="px-4 py-2.5 font-semibold text-white">Байхэтань</td><td class="px-4 py-2.5">Кытай</td><td class="px-4 py-2.5">Цзиньша</td><td class="px-4 py-2.5 font-bold text-cyan-400">16 000 МВт</td><td class="px-4 py-2.5">2022</td></tr>
+                <tr><td class="px-4 py-2.5">3</td><td class="px-4 py-2.5 font-semibold text-white">Итайпу</td><td class="px-4 py-2.5">Бразилия / Парагвай</td><td class="px-4 py-2.5">Парана</td><td class="px-4 py-2.5 font-bold text-cyan-400">14 000 МВт</td><td class="px-4 py-2.5">1984</td></tr>
+                <tr><td class="px-4 py-2.5">4</td><td class="px-4 py-2.5 font-semibold text-white">Силоду</td><td class="px-4 py-2.5">Кытай</td><td class="px-4 py-2.5">Цзиньша</td><td class="px-4 py-2.5 font-bold text-cyan-400">13 860 МВт</td><td class="px-4 py-2.5">2014</td></tr>
+                <tr><td class="px-4 py-2.5">5</td><td class="px-4 py-2.5 font-semibold text-white">Белу-Монти</td><td class="px-4 py-2.5">Бразилия</td><td class="px-4 py-2.5">Шингу</td><td class="px-4 py-2.5 font-bold text-cyan-400">11 233 МВт</td><td class="px-4 py-2.5">2019</td></tr>
+                <tr><td class="px-4 py-2.5">6</td><td class="px-4 py-2.5 font-semibold text-white">Гури</td><td class="px-4 py-2.5">Венесуэла</td><td class="px-4 py-2.5">Карони</td><td class="px-4 py-2.5 font-bold text-cyan-400">10 235 МВт</td><td class="px-4 py-2.5">1986</td></tr>
+                <tr><td class="px-4 py-2.5">7</td><td class="px-4 py-2.5 font-semibold text-white">Удундэ</td><td class="px-4 py-2.5">Кытай</td><td class="px-4 py-2.5">Цзиньша</td><td class="px-4 py-2.5 font-bold text-cyan-400">10 200 МВт</td><td class="px-4 py-2.5">2021</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 7-барак -->
+        <div class="slide-panel p-8 md:p-10" data-slide="7">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Инженердик физика</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white mt-1 mb-6">Гидроэлектростанциянын иштөө принциби</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+              <span class="text-xs font-bold text-cyan-400">1-ЭТАП</span>
+              <h3 class="text-lg font-bold text-white mt-1">Басым жана суу сактагыч</h3>
+              <p class="text-sm text-slate-300 mt-2">Плотина дарыя нугун тосуп, суунун деңгээл айырмасын (басым H) жана потенциалдык энергия запасын түзөт.</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+              <span class="text-xs font-bold text-sky-400">2-ЭТАП</span>
+              <h3 class="text-lg font-bold text-white mt-1">Басымдуу суу түтүктөрү</h3>
+              <p class="text-sm text-slate-300 mt-2">Жогорку басымдагы суу болот түтүктөр аркылуу белгиленген чыгым (Q) менен турбинага берилет.</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+              <span class="text-xs font-bold text-emerald-400">3-ЭТАП</span>
+              <h3 class="text-lg font-bold text-white mt-1">Гидротурбина жана генератор</h3>
+              <p class="text-sm text-slate-300 mt-2">Агым Френсис турбинасын жана синхрондук генератордун роторун айлантып, статордо электр тогун жаратат (ПАК ~90%).</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+              <span class="text-xs font-bold text-amber-400">ФИЗИКА</span>
+              <h3 class="text-lg font-bold text-white mt-1">Кубаттуулуктун негизги формуласы</h3>
+              <p class="text-sm text-slate-300 mt-2"><code class="text-amber-300 font-bold">P = ρ · g · Q · H · η</code> — кубаттуулук суунун басымына, чыгымына жана агрегаттын ПАКына түз пропорционалдуу.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8-барак -->
+        <div class="slide-panel p-8 md:p-10" data-slide="8">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-5">
+              <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_996411762425707221.jpg" alt="Токтогул ГЭСи" class="w-full h-80 object-cover rounded-2xl border border-slate-700 shadow-lg" />
+            </div>
+            <div class="md:col-span-7 space-y-4">
+              <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Кыргызстан</span>
+              <h2 class="text-2xl md:text-3xl font-bold text-white">Токтогул ГЭСи — Кыргызстандын флагманы</h2>
+              <ul class="space-y-2.5 text-sm text-slate-200 list-disc pl-5">
+                <li><strong>Жайгашкан жери:</strong> Нарын дарыясы, Жалал-Абад облусу.</li>
+                <li><strong>Плотина:</strong> бетон гравитациялык, бийиктиги 215 м, узундугу 292,5 м.</li>
+                <li><strong>Суу сактагыч:</strong> 19,5 км³ — көп жылдык агымды жөнгө салуу.</li>
+                <li><strong>Модернизация:</strong> 4 агрегатты алмаштыруу кубаттуулукту 1 200дөн 1 440 МВтка көтөрдү.</li>
+              </ul>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div class="text-2xl font-extrabold text-emerald-400">1 440 МВт</div>
+                  <div class="text-xs text-slate-400">Жаңыланган кубаттуулук</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div class="text-2xl font-extrabold text-cyan-400">215 м</div>
+                  <div class="text-xs text-slate-400">Плотина бийиктиги</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9-барак -->
+        <div class="slide-panel p-8 md:p-10" data-slide="9">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Технологияны баалоо</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white mt-1 mb-6">Мега-ГЭСтердин артыкчылыктары жана чакырыктары</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-emerald-950/25 border border-emerald-800/50 rounded-2xl p-5">
+              <h3 class="text-lg font-bold text-emerald-400 mb-3">Артыкчылыктары</h3>
+              <ul class="space-y-2 text-sm text-slate-200 list-disc pl-5">
+                <li>Энергиянын өздүк наркы төмөн жана иштөө мөөнөтү 50–100+ жыл</li>
+                <li>Тармактагы эң жогорку жүктөмдөрдү тез жөнгө салуу</li>
+                <li>Өндүрүү учурунда парник газдарынын минималдуу бөлүнүшү</li>
+                <li>Селден коргоо, сугат системасы жана кеме катнашын өнүктүрүү</li>
+              </ul>
+            </div>
+            <div class="bg-rose-950/25 border border-rose-800/50 rounded-2xl p-5">
+              <h3 class="text-lg font-bold text-rose-400 mb-3">Экологиялык жана социалдык чакырыктар</h3>
+              <ul class="space-y-2 text-sm text-slate-200 list-disc pl-5">
+                <li>Жерлерди суу каптоо жана калкты көчүрүү (Үч капчыгайда 1,24 млн адам)</li>
+                <li>Дарыя экосистемасынын жана балык миграциясынын бузулушу</li>
+                <li>Кургакчылыкка жана климаттын өзгөрүшүнө көз карандылык</li>
+                <li>Ири капиталдык чыгымдар жана 10–20 жылдык курулуш мөөнөтү</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10-барак -->
+        <div class="slide-panel p-8 md:p-12 bg-gradient-to-br from-slate-900 to-slate-950" data-slide="10">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Жыйынтык</span>
+          <h2 class="text-2xl md:text-4xl font-bold text-white mt-1 mb-6">Дүйнөлүк гидроэнергетиканын келечеги</h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-8 space-y-4">
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-sm text-slate-200">
+                1. Мега-ГЭСтер дүйнөдөгү таза базалык генерациянын негизги тиреги бойдон калууда.
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-sm text-slate-200">
+                2. Гидроаккумуляциялык станциялар (ГАЭС) күн жана шамал энергиясын сактоонун башкы куралына айланууда.
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-sm text-slate-200">
+                3. Иштеп жаткан ГЭСтерди модернизациялоо жаңы плотина курбастан кубаттуулукту арттырат.
+              </div>
+            </div>
+            <div class="md:col-span-4 bg-cyan-950/40 border border-cyan-800/60 rounded-2xl p-6 text-center">
+              <div class="text-4xl font-extrabold text-cyan-400">1 075 ГВт</div>
+              <div class="text-sm font-semibold text-white mt-2">Дүйнөлүк долбоорлор портфели</div>
+              <div class="text-xs text-slate-300 mt-1">Анын ичинде 600 ГВт ГАЭС долбоорлору</div>
+            </div>
+          </div>
+          <div class="mt-8 pt-4 border-t border-slate-800 text-xs text-slate-400">Студент: Акимжанов Н.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3-БӨЛҮМ: СҮРӨТ ЖАНА АНИМАЦИЯ ==================== -->
+    <section id="tab-media" class="tab-section hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Интерактивдүү видео-анимация: «Плотинадан электр тармагына чейин»</h2>
+            <p class="text-xs text-slate-400">ГЭСте электр энергиясын өндүрүүнүн толук циклин этап-этабы менен көрсөтүү</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="demoPlayBtn" class="px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white transition">
+              ⏸ Тыныгуу
+            </button>
+            <button id="demoResetBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+              ↺ Башынан
+            </button>
+          </div>
+        </div>
+        <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+          <canvas id="videoDemoCanvas" class="w-full h-72 block"></canvas>
+        </div>
+        <div class="mt-3 flex items-center gap-3 text-xs text-slate-400">
+          <span id="demoStageLabel" class="font-semibold text-cyan-400">1-этап: Суу сактагычта суу топтоо</span>
+          <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="demoProgressBar" class="h-full bg-cyan-500 w-0 transition-all duration-100"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сүрөт галереясы -->
+      <div>
+        <h2 class="text-lg font-bold text-white mb-3">Гидроэлектростанциялардын фотогалереясы</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_16191864587926861486.jpg" alt="Бийик плотина" class="w-full h-48 object-cover" />
+            <div class="p-3.5">
+              <div class="text-sm font-bold text-white">Арка-гравитациялык плотина</div>
+              <div class="text-xs text-slate-400 mt-1">Тоо капчыгайындагы кечки жарыктандыруу жана суу сактагыч</div>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_11791488539845757985.jpg" alt="Суу агызуу" class="w-full h-48 object-cover" />
+            <div class="p-3.5">
+              <div class="text-sm font-bold text-white">«Үч капчыгай» суу агызуусу</div>
+              <div class="text-xs text-slate-400 mt-1">Янцзы дарыясындагы ташкынды жөнгө салуудагы кубаттуу агым</div>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_6953327493069564200.jpg" alt="Машина залы" class="w-full h-48 object-cover" />
+            <div class="p-3.5">
+              <div class="text-sm font-bold text-white">Машина залы жана генераторлор</div>
+              <div class="text-xs text-slate-400 mt-1">Тик гидроагрегаттар катары жана көпүрө краны</div>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_996411762425707221.jpg" alt="Токтогул ГЭСи" class="w-full h-48 object-cover" />
+            <div class="p-3.5">
+              <div class="text-sm font-bold text-white">Токтогул ГЭСи</div>
+              <div class="text-xs text-slate-400 mt-1">Нарын дарыясындагы 215 м бийиктиктеги плотина, Кыргызстан</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==================== БӨЛҮМДӨР ====================
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabSections = document.querySelectorAll(".tab-section");
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => {
+          b.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition";
+        });
+        btn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white shadow transition";
+        tabSections.forEach((sec) => {
+          sec.classList.toggle("hidden", sec.id !== `tab-${target}`);
+        });
+        if (target === "simulator") resizeSimCanvases();
+        if (target === "media") resizeDemoCanvas();
+      });
+    });
+
+    // ==================== СИМУЛЯТОР АБАЛЫ ====================
+    const PRESETS = {
+      three_gorges: { name: "Үч капчыгай (Кытай)", water: 75, head: 113, flow: 22500, eff: 90, gate: 100 },
+      baihetan: { name: "Байхэтань (Кытай)", water: 88, head: 210, flow: 8600, eff: 91, gate: 100 },
+      itaipu: { name: "Итайпу (Бразилия / Парагвай)", water: 78, head: 118, flow: 13400, eff: 90, gate: 100 },
+      toktogul: { name: "Токтогул ГЭСи (Кыргызстан)", water: 82, head: 140, flow: 1165, eff: 90, gate: 100 },
+    };
+
+    const state = {
+      name: "Үч капчыгай (Кытай)",
+      water: 75,
+      head: 113,
+      flow: 22500,
+      eff: 90,
+      gate: 100,
+      spillway: false,
+      turbineAngle: 0,
+      rotorAngle: 0,
+      wavePhase: 0,
+      particles: Array.from({ length: 48 }, () => ({ t: Math.random() })),
+      demoPlaying: true,
+      demoTime: 0,
+    };
+
+    const sliderWater = document.getElementById("sliderWater");
+    const sliderHead = document.getElementById("sliderHead");
+    const sliderFlow = document.getElementById("sliderFlow");
+    const sliderEff = document.getElementById("sliderEff");
+    const sliderGate = document.getElementById("sliderGate");
+    const btnWaterUp = document.getElementById("btnWaterUp");
+    const btnWaterDown = document.getElementById("btnWaterDown");
+    const toggleSpillway = document.getElementById("toggleSpillway");
+    const spillwayStatus = document.getElementById("spillwayStatus");
+    const stationTitle = document.getElementById("stationTitle");
+
+    const valWater = document.getElementById("valWater");
+    const valHead = document.getElementById("valHead");
+    const valFlow = document.getElementById("valFlow");
+    const valEff = document.getElementById("valEff");
+    const valGate = document.getElementById("valGate");
+
+    const kpiPower = document.getElementById("kpiPower");
+    const kpiPowerGw = document.getElementById("kpiPowerGw");
+    const kpiAnnual = document.getElementById("kpiAnnual");
+    const kpiFlow = document.getElementById("kpiFlow");
+    const kpiWaterLevel = document.getElementById("kpiWaterLevel");
+    const kpiHomes = document.getElementById("kpiHomes");
+    const genRpmBadge = document.getElementById("genRpmBadge");
+    const genFreqBadge = document.getElementById("genFreqBadge");
+    const acAmpText = document.getElementById("acAmpText");
+    const rotorState = document.getElementById("rotorState");
+    const statorState = document.getElementById("statorState");
+
+    const compareChart = new Chart(document.getElementById("compareChart").getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: ["Сиздин модель", "Үч капчыгай", "Байхэтань", "Итайпу", "Силоду", "Токтогул"],
+        datasets: [{
+          label: "Кубаттуулук (МВт)",
+          data: [22440, 22500, 16000, 14000, 13860, 1440],
+          backgroundColor: ["#22d3ee", "#0284c7", "#0369a1", "#0e7490", "#155e75", "#10b981"],
+          borderRadius: 6,
+        }],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.12)" } },
+          y: { ticks: { color: "#e2e8f0", font: { size: 10 } }, grid: { display: false } },
+        },
+      },
+    });
+
+    function computePhysics() {
+      const qEff = state.flow * (state.gate / 100);
+      const eta = state.eff / 100;
+      const powerMW = (1000 * 9.81 * qEff * state.head * eta) / 1e6;
+      const powerGW = powerMW / 1000;
+      const annualTWh = (powerMW * 8760 * 0.5) / 1e6;
+      const homesMillions = (annualTWh * 1e9) / 3000 / 1e6;
+
+      valWater.textContent = `${state.water}%`;
+      valHead.textContent = `${state.head} м`;
+      valFlow.textContent = `${state.flow.toLocaleString("ru-RU")} м³/с`;
+      valEff.textContent = `${state.eff}%`;
+      valGate.textContent = `${state.gate}%`;
+      stationTitle.textContent = state.name;
+
+      kpiPower.textContent = `${Math.round(powerMW).toLocaleString("ru-RU")} МВт`;
+      kpiPowerGw.textContent = `${powerGW.toFixed(2)} ГВт`;
+      kpiAnnual.textContent = `${annualTWh.toFixed(1)} ТВт·с`;
+      kpiFlow.textContent = `${Math.round(qEff).toLocaleString("ru-RU")} м³/с`;
+      kpiWaterLevel.textContent = `Суу деңгээли: ${state.water}%`;
+      kpiHomes.textContent = `${homesMillions.toFixed(1)} млн`;
+
+      const loadRatio = Math.min(1, powerMW / 22500);
+      const rpm = qEff > 0 ? Math.round(75 + loadRatio * 75) : 0;
+      genRpmBadge.textContent = `${rpm} айл/мүн`;
+      genFreqBadge.textContent = qEff > 0 ? "50.0 Гц · 15.75 кВ" : "0.0 Гц · Токтоду";
+      acAmpText.textContent = `${Math.round((qEff > 0 ? 0.25 + loadRatio * 0.75 : 0) * 100)}% амплитуда`;
+      rotorState.textContent = qEff > 0 ? "Айланууда (" + rpm + " айл/мүн)" : "Токтоп турат";
+      statorState.textContent = qEff > 0 ? "3~ ЭКК генерациясы" : "Индукция жок";
+
+      compareChart.data.datasets[0].data[0] = Math.round(powerMW);
+      compareChart.update("none");
+
+      return { powerMW, qEff, loadRatio };
+    }
+
+    function syncSliders() {
+      sliderWater.value = state.water;
+      sliderHead.value = state.head;
+      sliderFlow.value = state.flow;
+      sliderEff.value = state.eff;
+      sliderGate.value = state.gate;
+      computePhysics();
+    }
+
+    function adjustWater(deltaPct) {
+      state.name = "Колдонуучу модели";
+      state.water = Math.max(15, Math.min(100, state.water + deltaPct));
+      state.head = Math.max(20, Math.min(300, Math.round(20 + (state.water / 100) * 240)));
+      state.flow = Math.max(200, Math.min(25000, Math.round(state.flow + deltaPct * 220)));
+      syncSliders();
+    }
+
+    btnWaterUp.addEventListener("click", () => adjustWater(10));
+    btnWaterDown.addEventListener("click", () => adjustWater(-10));
+
+    sliderWater.addEventListener("input", () => {
+      state.name = "Колдонуучу модели";
+      state.water = Number(sliderWater.value);
+      state.head = Math.max(20, Math.min(300, Math.round(20 + (state.water / 100) * 240)));
+      syncSliders();
+    });
+
+    [sliderHead, sliderFlow, sliderEff, sliderGate].forEach((el) => {
+      el.addEventListener("input", () => {
+        state.name = "Колдонуучу модели";
+        state.head = Number(sliderHead.value);
+        state.flow = Number(sliderFlow.value);
+        state.eff = Number(sliderEff.value);
+        state.gate = Number(sliderGate.value);
+        state.water = Math.max(15, Math.min(100, Math.round(((state.head - 20) / 240) * 100)));
+        sliderWater.value = state.water;
+        computePhysics();
+      });
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        Object.assign(state, PRESETS[btn.dataset.preset]);
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.className = "preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition";
+        });
+        btn.className = "preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white shadow hover:bg-cyan-500 transition";
+        syncSliders();
+      });
+    });
+
+    toggleSpillway.addEventListener("click", () => {
+      state.spillway = !state.spillway;
+      spillwayStatus.textContent = state.spillway ? "Ачык" : "Жабык";
+      spillwayStatus.className = state.spillway ? "text-cyan-400 font-semibold" : "text-slate-400";
+    });
+
+    // ==================== КАНВАСТАР ====================
+    const damCanvas = document.getElementById("damCanvas");
+    const damCtx = damCanvas.getContext("2d");
+    const genCanvas = document.getElementById("generatorCanvas");
+    const genCtx = genCanvas.getContext("2d");
+    const waveCanvas = document.getElementById("waveCanvas");
+    const waveCtx = waveCanvas.getContext("2d");
+    const demoCanvas = document.getElementById("videoDemoCanvas");
+    const demoCtx = demoCanvas.getContext("2d");
+
+    function fitCanvas(c, ctx) {
+      const r = c.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      c.width = r.width * window.devicePixelRatio;
+      c.height = r.height * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+
+    function resizeSimCanvases() {
+      fitCanvas(damCanvas, damCtx);
+      fitCanvas(genCanvas, genCtx);
+      fitCanvas(waveCanvas, waveCtx);
+    }
+
+    function resizeDemoCanvas() {
+      fitCanvas(demoCanvas, demoCtx);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeSimCanvases();
+      resizeDemoCanvas();
+    });
+
+    function drawDam(powerMW, qEff) {
+      const w = damCanvas.getBoundingClientRect().width;
+      const h = damCanvas.getBoundingClientRect().height;
+      if (w === 0) return;
+      damCtx.clearRect(0, 0, w, h);
+
+      const bg = damCtx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#0f172a");
+      bg.addColorStop(1, "#020617");
+      damCtx.fillStyle = bg;
+      damCtx.fillRect(0, 0, w, h);
+
+      const damLeft = w * 0.34;
+      const damRight = w * 0.54;
+      const damTop = h * 0.14;
+      const groundY = h * 0.86;
+      const headFrac = state.water / 100;
+      const waterTopY = groundY - (h * 0.18 + headFrac * h * 0.50);
+
+      const resGrad = damCtx.createLinearGradient(0, waterTopY, 0, groundY);
+      resGrad.addColorStop(0, "rgba(14, 165, 233, 0.85)");
+      resGrad.addColorStop(1, "rgba(3, 105, 161, 0.95)");
+      damCtx.fillStyle = resGrad;
+      damCtx.fillRect(0, waterTopY, damLeft + 18, groundY - waterTopY);
+
+      damCtx.strokeStyle = "#7dd3fc";
+      damCtx.lineWidth = 2;
+      damCtx.beginPath();
+      damCtx.moveTo(0, waterTopY);
+      damCtx.lineTo(damLeft + 10, waterTopY);
+      damCtx.stroke();
+
+      damCtx.fillStyle = "#e0f2fe";
+      damCtx.font = "600 11px Inter, sans-serif";
+      damCtx.fillText(`Суу сактагыч: ${state.water}% (H = ${state.head} м)`, 12, waterTopY - 8);
+
+      const tailY = h * 0.78;
+      damCtx.fillStyle = "rgba(2, 132, 199, 0.72)";
+      damCtx.fillRect(damRight, tailY, w - damRight, groundY - tailY);
+
+      damCtx.fillStyle = "#475569";
+      damCtx.beginPath();
+      damCtx.moveTo(damLeft, damTop);
+      damCtx.lineTo(damLeft + 24, damTop);
+      damCtx.lineTo(damRight, groundY);
+      damCtx.lineTo(damLeft - 10, groundY);
+      damCtx.closePath();
+      damCtx.fill();
+
+      damCtx.fillStyle = "#1e293b";
+      damCtx.fillRect(0, groundY, w, h - groundY);
+
+      const pipeStartX = damLeft + 4;
+      const pipeStartY = Math.max(waterTopY + 14, h * 0.48);
+      const turbineX = damRight + w * 0.08;
+      const turbineY = h * 0.74;
+
+      damCtx.strokeStyle = "#0f172a";
+      damCtx.lineWidth = 18;
+      damCtx.lineCap = "round";
+      damCtx.beginPath();
+      damCtx.moveTo(pipeStartX, pipeStartY);
+      damCtx.lineTo(turbineX - 24, turbineY);
+      damCtx.lineTo(turbineX, turbineY);
+      damCtx.stroke();
+
+      damCtx.strokeStyle = qEff > 0 ? "#0ea5e9" : "#334155";
+      damCtx.lineWidth = 10;
+      damCtx.beginPath();
+      damCtx.moveTo(pipeStartX, pipeStartY);
+      damCtx.lineTo(turbineX - 24, turbineY);
+      damCtx.lineTo(turbineX, turbineY);
+      damCtx.stroke();
+
+      const flowSpeed = qEff > 0 ? 0.004 + (qEff / 25000) * 0.018 : 0;
+      damCtx.fillStyle = "#bae6fd";
+      state.particles.forEach((pt) => {
+        pt.t = (pt.t + flowSpeed) % 1;
+        if (qEff > 0) {
+          const px = pipeStartX + (turbineX - pipeStartX) * pt.t;
+          const py = pipeStartY + (turbineY - pipeStartY) * pt.t;
+          damCtx.beginPath();
+          damCtx.arc(px, py, 2.8, 0, Math.PI * 2);
+          damCtx.fill();
+        }
+      });
+
+      if (state.spillway) {
+        damCtx.strokeStyle = "rgba(186, 230, 253, 0.85)";
+        damCtx.lineWidth = 5;
+        damCtx.beginPath();
+        damCtx.moveTo(damLeft + 22, damTop + 14);
+        damCtx.quadraticCurveTo(damRight - 8, damTop + 30, damRight + 22, tailY);
+        damCtx.stroke();
+      }
+
+      damCtx.fillStyle = "#334155";
+      damCtx.fillRect(turbineX - 22, turbineY - 70, 62, 70);
+      damCtx.strokeStyle = "#64748b";
+      damCtx.lineWidth = 1.5;
+      damCtx.strokeRect(turbineX - 22, turbineY - 70, 62, 70);
+
+      const spinSpeed = qEff > 0 ? Math.min(0.28, 0.03 + (powerMW / 22500) * 0.24) : 0;
+      state.turbineAngle += spinSpeed;
+
+      damCtx.save();
+      damCtx.translate(turbineX + 9, turbineY);
+      damCtx.rotate(state.turbineAngle);
+      damCtx.fillStyle = "#22d3ee";
+      for (let i = 0; i < 6; i++) {
+        damCtx.rotate(Math.PI / 3);
+        damCtx.fillRect(-3, -15, 6, 30);
+      }
+      damCtx.beginPath();
+      damCtx.arc(0, 0, 6, 0, Math.PI * 2);
+      damCtx.fillStyle = "#f8fafc";
+      damCtx.fill();
+      damCtx.restore();
+
+      damCtx.fillStyle = "#94a3b8";
+      damCtx.fillRect(turbineX + 6, turbineY - 48, 6, 36);
+      damCtx.fillStyle = powerMW > 50 ? "#10b981" : "#64748b";
+      damCtx.fillRect(turbineX - 9, turbineY - 64, 36, 22);
+
+      const towerX = w * 0.86;
+      damCtx.strokeStyle = "#94a3b8";
+      damCtx.lineWidth = 2;
+      damCtx.beginPath();
+      damCtx.moveTo(towerX - 14, groundY);
+      damCtx.lineTo(towerX, groundY - 115);
+      damCtx.lineTo(towerX + 14, groundY);
+      damCtx.moveTo(towerX - 16, groundY - 90);
+      damCtx.lineTo(towerX + 16, groundY - 90);
+      damCtx.stroke();
+
+      damCtx.strokeStyle = powerMW > 50 ? "#fbbf24" : "#475569";
+      damCtx.lineWidth = powerMW > 50 ? 2.5 : 1.5;
+      damCtx.beginPath();
+      damCtx.moveTo(turbineX + 27, turbineY - 54);
+      damCtx.quadraticCurveTo((turbineX + towerX) / 2, turbineY - 40, towerX, groundY - 90);
+      damCtx.stroke();
+
+      damCtx.fillStyle = "#fbbf24";
+      damCtx.font = "bold 12px Inter, sans-serif";
+      damCtx.fillText(`${Math.round(powerMW).toLocaleString("ru-RU")} МВт`, towerX - 34, groundY - 124);
+    }
+
+    function drawGeneratorCutaway(powerMW, qEff, loadRatio) {
+      const w = genCanvas.getBoundingClientRect().width;
+      const h = genCanvas.getBoundingClientRect().height;
+      if (w === 0) return;
+      genCtx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const outerR = Math.min(w, h) * 0.38;
+      const innerR = outerR * 0.62;
+
+      genCtx.beginPath();
+      genCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      genCtx.fillStyle = "#1e293b";
+      genCtx.fill();
+      genCtx.lineWidth = 3;
+      genCtx.strokeStyle = "#475569";
+      genCtx.stroke();
+
+      const activeGlow = qEff > 0 ? 0.4 + loadRatio * 0.6 : 0.15;
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        const x = cx + Math.cos(ang) * (outerR * 0.82);
+        const y = cy + Math.sin(ang) * (outerR * 0.82);
+        genCtx.beginPath();
+        genCtx.arc(x, y, 7, 0, Math.PI * 2);
+        genCtx.fillStyle = i % 3 === 0 ? `rgba(251, 191, 36, ${activeGlow})` : i % 3 === 1 ? `rgba(56, 189, 248, ${activeGlow})` : `rgba(52, 211, 153, ${activeGlow})`;
+        genCtx.fill();
+      }
+
+      const spin = qEff > 0 ? 0.03 + loadRatio * 0.14 : 0;
+      state.rotorAngle += spin;
+
+      genCtx.save();
+      genCtx.translate(cx, cy);
+      genCtx.rotate(state.rotorAngle);
+
+      genCtx.beginPath();
+      genCtx.arc(0, 0, innerR, 0, Math.PI * 2);
+      genCtx.fillStyle = "#0f172a";
+      genCtx.fill();
+      genCtx.lineWidth = 2;
+      genCtx.strokeStyle = "#22d3ee";
+      genCtx.stroke();
+
+      const poles = ["N", "S", "N", "S"];
+      poles.forEach((p, idx) => {
+        genCtx.save();
+        genCtx.rotate((idx * Math.PI) / 2);
+        genCtx.fillStyle = p === "N" ? "#ef4444" : "#3b82f6";
+        genCtx.fillRect(-10, -innerR + 4, 20, 14);
+        genCtx.fillStyle = "#ffffff";
+        genCtx.font = "bold 9px Inter, sans-serif";
+        genCtx.textAlign = "center";
+        genCtx.fillText(p, 0, -innerR + 14);
+        genCtx.restore();
+      });
+
+      genCtx.beginPath();
+      genCtx.arc(0, 0, 10, 0, Math.PI * 2);
+      genCtx.fillStyle = "#e2e8f0";
+      genCtx.fill();
+      genCtx.restore();
+
+      genCtx.fillStyle = "#94a3b8";
+      genCtx.font = "600 10px Inter, sans-serif";
+      genCtx.fillText("Статор (жез оромо)", 10, 16);
+      genCtx.fillText("Ротор (магнит уюлдары)", 10, h - 10);
+    }
+
+    function drawAcWave(qEff, loadRatio) {
+      const w = waveCanvas.getBoundingClientRect().width;
+      const h = waveCanvas.getBoundingClientRect().height;
+      if (w === 0) return;
+      waveCtx.clearRect(0, 0, w, h);
+
+      waveCtx.strokeStyle = "#334155";
+      waveCtx.lineWidth = 1;
+      waveCtx.beginPath();
+      waveCtx.moveTo(0, h / 2);
+      waveCtx.lineTo(w, h / 2);
+      waveCtx.stroke();
+
+      const amp = qEff > 0 ? (h * 0.36) * (0.25 + loadRatio * 0.75) : 0;
+      state.wavePhase += qEff > 0 ? 0.08 : 0;
+
+      const phases = [
+        { offset: 0, color: "#fbbf24" },
+        { offset: (2 * Math.PI) / 3, color: "#38bdf8" },
+        { offset: (4 * Math.PI) / 3, color: "#34d399" },
+      ];
+
+      phases.forEach((ph) => {
+        waveCtx.strokeStyle = ph.color;
+        waveCtx.lineWidth = 2;
+        waveCtx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const y = h / 2 + Math.sin((x / w) * Math.PI * 4 - state.wavePhase + ph.offset) * amp;
+          if (x === 0) waveCtx.moveTo(x, y);
+          else waveCtx.lineTo(x, y);
+        }
+        waveCtx.stroke();
+      });
+    }
+
+    // ==================== ВИДЕО-АНИМАЦИЯ ====================
+    const demoPlayBtn = document.getElementById("demoPlayBtn");
+    const demoResetBtn = document.getElementById("demoResetBtn");
+    const demoStageLabel = document.getElementById("demoStageLabel");
+    const demoProgressBar = document.getElementById("demoProgressBar");
+
+    demoPlayBtn.addEventListener("click", () => {
+      state.demoPlaying = !state.demoPlaying;
+      demoPlayBtn.textContent = state.demoPlaying ? "⏸ Тыныгуу" : "▶ Баштоо";
+    });
+    demoResetBtn.addEventListener("click", () => {
+      state.demoTime = 0;
+      state.demoPlaying = true;
+      demoPlayBtn.textContent = "⏸ Тыныгуу";
+    });
+
+    function drawVideoDemo() {
+      const w = demoCanvas.getBoundingClientRect().width;
+      const h = demoCanvas.getBoundingClientRect().height;
+      if (w === 0) return;
+      demoCtx.clearRect(0, 0, w, h);
+
+      if (state.demoPlaying) {
+        state.demoTime = (state.demoTime + 0.35) % 100;
+      }
+      const p = state.demoTime;
+      demoProgressBar.style.width = `${p}%`;
+
+      if (p < 25) demoStageLabel.textContent = "1/4-этап: Суу сактагычта потенциалдык энергияны топтоо";
+      else if (p < 50) demoStageLabel.textContent = "2/4-этап: Басымдуу түтүктөр аркылуу агымды берүү";
+      else if (p < 75) demoStageLabel.textContent = "3/4-этап: Гидротурбинаны жана генератор роторун айлантуу";
+      else demoStageLabel.textContent = "4/4-этап: Чыңалууну жогорулатып тармакка берүү (500 кВ)";
+
+      demoCtx.fillStyle = "#020617";
+      demoCtx.fillRect(0, 0, w, h);
+
+      const blocks = [
+        { x: w * 0.14, label: "1. Суу сактагыч", sub: "Басым H", active: p >= 0 },
+        { x: w * 0.38, label: "2. Суу түтүгү", sub: "Чыгым Q", active: p >= 25 },
+        { x: w * 0.62, label: "3. Турбина + Генератор", sub: "P = ρgQHη", active: p >= 50 },
+        { x: w * 0.86, label: "4. Электр чубалгысы", sub: "Керектөөчүлөр", active: p >= 75 },
+      ];
+
+      demoCtx.strokeStyle = "#1e293b";
+      demoCtx.lineWidth = 6;
+      demoCtx.beginPath();
+      demoCtx.moveTo(blocks[0].x, h * 0.45);
+      demoCtx.lineTo(blocks[3].x, h * 0.45);
+      demoCtx.stroke();
+
+      demoCtx.strokeStyle = "#06b6d4";
+      demoCtx.lineWidth = 6;
+      demoCtx.beginPath();
+      demoCtx.moveTo(blocks[0].x, h * 0.45);
+      demoCtx.lineTo(blocks[0].x + (blocks[3].x - blocks[0].x) * (p / 100), h * 0.45);
+      demoCtx.stroke();
+
+      blocks.forEach((b) => {
+        demoCtx.beginPath();
+        demoCtx.arc(b.x, h * 0.45, 34, 0, Math.PI * 2);
+        demoCtx.fillStyle = b.active ? "#0e7490" : "#1e293b";
+        demoCtx.fill();
+        demoCtx.lineWidth = 3;
+        demoCtx.strokeStyle = b.active ? "#22d3ee" : "#475569";
+        demoCtx.stroke();
+
+        demoCtx.fillStyle = "#ffffff";
+        demoCtx.font = "bold 12px Inter, sans-serif";
+        demoCtx.textAlign = "center";
+        demoCtx.fillText(b.label, b.x, h * 0.45 + 56);
+        demoCtx.fillStyle = "#94a3b8";
+        demoCtx.font = "11px Inter, sans-serif";
+        demoCtx.fillText(b.sub, b.x, h * 0.45 + 74);
+      });
+    }
+
+    // ==================== ПРЕЗЕНТАЦИЯ ====================
+    let currentSlide = 1;
+    const totalSlides = 10;
+    const slides = document.querySelectorAll(".slide-panel");
+    const slideCounter = document.getElementById("slideCounter");
+    const slideDots = document.getElementById("slideDots");
+
+    for (let i = 1; i <= totalSlides; i++) {
+      const dot = document.createElement("button");
+      dot.textContent = i;
+      dot.className = "w-6 h-6 rounded-md text-[11px] font-bold transition";
+      dot.addEventListener("click", () => showSlide(i));
+      slideDots.appendChild(dot);
+    }
+
+    function showSlide(n) {
+      currentSlide = Math.max(1, Math.min(totalSlides, n));
+      slides.forEach((s) => s.classList.toggle("active", Number(s.dataset.slide) === currentSlide));
+      slideCounter.textContent = `${currentSlide} / ${totalSlides} барак`;
+      Array.from(slideDots.children).forEach((dot, idx) => {
+        dot.className = idx + 1 === currentSlide
+          ? "w-6 h-6 rounded-md text-[11px] font-bold bg-cyan-600 text-white"
+          : "w-6 h-6 rounded-md text-[11px] font-bold bg-slate-800 text-slate-400 hover:text-white";
+      });
+    }
+
+    document.getElementById("prevSlide").addEventListener("click", () => showSlide(currentSlide - 1));
+    document.getElementById("nextSlide").addEventListener("click", () => showSlide(currentSlide + 1));
+
+    new Chart(document.getElementById("slideChart").getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: ["Үч капчыгай", "Байхэтань", "Итайпу", "Силоду", "Белу-Монти", "Гури", "Удундэ", "Тукуруи"],
+        datasets: [{
+          label: "Кубаттуулук (МВт)",
+          data: [22500, 16000, 14000, 13860, 11233, 10235, 10200, 8370],
+          backgroundColor: "#06b6d4",
+          borderRadius: 5,
+        }],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+          y: { ticks: { color: "#f8fafc" }, grid: { display: false } },
+        },
+      },
+    });
+
+    function loop() {
+      const { powerMW, qEff, loadRatio } = computePhysics();
+      drawDam(powerMW, qEff);
+      drawGeneratorCutaway(powerMW, qEff, loadRatio);
+      drawAcWave(qEff, loadRatio);
+      drawVideoDemo();
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = () => {
+      resizeSimCanvases();
+      resizeDemoCanvas();
+      syncSliders();
+      showSlide(1);
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
