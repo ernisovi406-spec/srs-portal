@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Активдүү кубаттуулуктун балансы — Интерактивдүү презентация</title>
+  <style>
+    :root {
+      --bg-dark: #0b1220;
+      --bg-slide: #f8fafc;
+      --bg-tint: #eff6ff;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 18px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    .deck-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: clamp(20px, 3.2vw, 48px) clamp(20px, 4.5vw, 68px);
+      background: var(--bg-slide);
+      overflow-y: auto;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide.dark-slide {
+      background: radial-gradient(circle at 75% 25%, #1e3a8a 0%, #0f172a 55%, #070b14 100%);
+      color: #f8fafc;
+      position: relative;
+    }
+
+    .slide.tint-slide {
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    .kicker {
+      font-size: clamp(12px, 1.1vw, 15px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .dark-slide .kicker {
+      color: #fbbf24;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.8vw, 64px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: clamp(24px, 2.8vw, 40px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .dark-slide h2 {
+      color: #ffffff;
+    }
+
+    .subtitle {
+      font-size: clamp(15px, 1.4vw, 20px);
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .dark-slide .subtitle {
+      color: #cbd5e1;
+    }
+
+    .slide-header {
+      margin-bottom: clamp(14px, 2vh, 26px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      position: relative;
+      z-index: 2;
+      min-height: 0;
+    }
+
+    /* Cover */
+    .cover-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .cover-content {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      margin: auto 0;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(29, 78, 216, 0.25);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #93c5fd;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 12px #34d399;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .cover-meta {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(16px, 1.5vw, 22px);
+      font-weight: 600;
+      color: #e2e8f0;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(16px, 2.2vw, 28px);
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 2vw, 24px);
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: clamp(16px, 2vw, 26px);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-dark {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #1e293b;
+    }
+
+    .formula-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .formula-text {
+      font-size: clamp(28px, 3.2vw, 44px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .formula-sub {
+      font-size: 14px;
+      color: #bfdbfe;
+      margin-top: 4px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: clamp(15px, 1.3vw, 19px);
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .bullet-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Sliders & Buttons */
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .control-val {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #1e40af;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      color: #ffffff;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #ffffff;
+      border-color: var(--amber);
+    }
+
+    .btn-amber:hover {
+      background: #b45309;
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .btn-success:hover {
+      background: #047857;
+      color: #ffffff;
+    }
+
+    .btn.active-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+    }
+
+    /* Status pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .pill-green { background: var(--green-soft); color: #065f46; }
+    .pill-amber { background: var(--amber-soft); color: #92400e; }
+    .pill-red { background: var(--red-soft); color: #991b1b; }
+
+    /* KPI cards */
+    .kpi-value {
+      font-size: clamp(32px, 3.6vw, 50px);
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .kpi-label {
+      font-size: clamp(16px, 1.4vw, 20px);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .kpi-detail {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Comparison Panels */
+    .comp-card {
+      border-radius: var(--radius);
+      padding: clamp(20px, 2.5vw, 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .comp-neg {
+      background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
+      border: 2px solid #fca5a5;
+    }
+
+    .comp-pos {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid #93c5fd;
+    }
+
+    .comp-title {
+      font-size: clamp(20px, 2vw, 28px);
+      font-weight: 800;
+    }
+
+    .comp-neg .comp-title { color: #b91c1c; }
+    .comp-pos .comp-title { color: #1d4ed8; }
+
+    /* Sim boxes */
+    .sim-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .sim-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .readout-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .readout-num {
+      font-size: clamp(22px, 2.2vw, 30px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stage cards */
+    .stage-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      border: 2px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .stage-card.active-stage {
+      border-color: var(--accent);
+      background: #eff6ff;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .stage-num {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .stage-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stage-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Load shedding grid nodes */
+    .grid-node {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      transition: all 0.3s ease;
+    }
+
+    .grid-node.node-on {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .grid-node.node-shed {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      opacity: 0.85;
+    }
+
+    .grid-node.node-dead {
+      border-color: #ef4444;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+
+    /* Takeaways */
+    .takeaway-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 24px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      font-size: clamp(17px, 1.7vw, 24px);
+      color: #f8fafc;
+      line-height: 1.4;
+    }
+
+    .takeaway-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Navigation Bar */
+    .nav-bar {
+      height: 60px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 3vw, 32px);
+      color: #e2e8f0;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #334155;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 28px;
+      background: #3b82f6;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .sim-canvas-wrap {
+        height: 145px;
+      }
+      .dots {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <main class="stage">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide dark-slide active" data-slide="0">
+        <canvas id="coverWaveCanvas" class="cover-canvas"></canvas>
+        <div class="cover-content">
+          <div class="cover-badge">
+            <span class="pulse-dot"></span>
+            <span>50.00 Гц • Интерактивдүү презентация</span>
+          </div>
+          <div class="kicker">Электр энергетикасы</div>
+          <h1>Активдүү кубаттуулуктун балансы</h1>
+          <p class="subtitle">Жана анын жыштык менен байланышы</p>
+        </div>
+        <div class="cover-meta">
+          <span>Акимжанов Н.</span>
+          <span style="font-size:14px; color:#94a3b8;">← → баскычтары менен башкарыңыз</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: BALANCE EQUATION + INTERACTIVE SCALE SIMULATOR -->
+      <section class="slide" data-slide="1">
+        <div class="slide-header">
+          <div class="kicker">1. Негизги түшүнүк • Симулятор</div>
+          <h2>Активдүү кубаттуулуктун балансы</h2>
+          <p class="subtitle">Сыдырмаларды жылдырып, өндүрүү менен керектөөнүн тең салмактуулугун көрсөтүңүз</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <!-- Left: Formula & Controls -->
+            <div class="card">
+              <div class="formula-banner">
+                <div class="formula-text">P<sub>г</sub> = P<sub>к</sub> + ΔP</div>
+                <div class="formula-sub">Өндүрүү = Керектөө + Тармактагы жоготуулар</div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Өндүрүү (P<sub>г</sub>)</span>
+                  <span class="control-val" id="valPg">110 МВт</span>
+                </div>
+                <input type="range" id="sliderPg" min="50" max="200" value="110" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Керектөө (P<sub>к</sub>)</span>
+                  <span class="control-val" id="valPk">100 МВт</span>
+                </div>
+                <input type="range" id="sliderPk" min="50" max="200" value="100" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Жоготуу (ΔP)</span>
+                  <span class="control-val" id="valDp">10 МВт</span>
+                </div>
+                <input type="range" id="sliderDp" min="0" max="25" value="10" />
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-success" id="btnBalEqual">Тең салмактуу</button>
+                <button class="btn btn-danger" id="btnBalDeficit">Жетишсиздик</button>
+                <button class="btn btn-primary" id="btnBalSurplus">Ашыкча</button>
+              </div>
+            </div>
+
+            <!-- Right: Animated SVG Balance Scale -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong style="font-size:16px;">Энергия таразасы</strong>
+                <span class="status-pill pill-green" id="balStatus">Тең салмактуу (Норма)</span>
+              </div>
+
+              <svg viewBox="0 0 420 220" style="width:100%; max-height:220px; margin:8px 0;">
+                <!-- Base -->
+                <rect x="160" y="192" width="100" height="14" rx="7" fill="#1e293b" />
+                <polygon points="210,76 196,192 224,192" fill="#334155" />
+                <!-- Rotating beam group -->
+                <g id="scaleBeam" transform="rotate(0, 210, 82)" style="transition: transform 0.35s cubic-bezier(.22,1,.36,1);">
+                  <rect x="60" y="76" width="300" height="12" rx="6" fill="#1d4ed8" />
+                  <!-- Left Pan (Generation) -->
+                  <line x1="85" y1="88" x2="65" y2="142" stroke="#64748b" stroke-width="2.5" />
+                  <line x1="85" y1="88" x2="105" y2="142" stroke="#64748b" stroke-width="2.5" />
+                  <rect x="40" y="142" width="90" height="14" rx="7" fill="#0f172a" />
+                  <rect x="52" y="108" width="66" height="34" rx="8" fill="#2563eb" />
+                  <text x="85" y="129" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" id="svgPg">110 МВт</text>
+                  <text x="85" y="173" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="700">Өндүрүү (Pг)</text>
+                  <!-- Right Pan (Load + Loss) -->
+                  <line x1="335" y1="88" x2="315" y2="142" stroke="#64748b" stroke-width="2.5" />
+                  <line x1="335" y1="88" x2="355" y2="142" stroke="#64748b" stroke-width="2.5" />
+                  <rect x="290" y="142" width="90" height="14" rx="7" fill="#0f172a" />
+                  <rect x="302" y="108" width="66" height="34" rx="8" fill="#d97706" />
+                  <text x="335" y="129" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" id="svgLoad">110 МВт</text>
+                  <text x="335" y="173" text-anchor="middle" fill="#b45309" font-size="12" font-weight="700">Pк + ΔP</text>
+                </g>
+                <!-- Pivot pin -->
+                <circle cx="210" cy="82" r="10" fill="#f8fafc" stroke="#0f172a" stroke-width="4" />
+              </svg>
+
+              <div class="readout-bar">
+                <div>
+                  <div style="font-size:12px; color:var(--muted); font-weight:700;">БАЛАНС АЙЫРМАСЫ</div>
+                  <div class="readout-num" id="balDiff">0 МВт</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:12px; color:var(--muted); font-weight:700;">ТАРМАК ЖЫШТЫГЫ</div>
+                  <div class="readout-num" id="balFreq" style="color:var(--green);">50.00 Гц</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: STANDARDS + LIVE FREQUENCY METER & WAVE -->
+      <section class="slide tint-slide" data-slide="2">
+        <div class="slide-header">
+          <div class="kicker">2. Тармак стандарты • Симулятор</div>
+          <h2>Номиналдуу жыштык жана чектөөлөр</h2>
+          <p class="subtitle">ГОСТ 32144-2013 боюнча синхрондоштурулган электр тармактарынын нормалары</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card">
+              <div class="kpi-value">50 Гц</div>
+              <div class="kpi-label">Номиналдуу жыштык</div>
+              <div class="kpi-detail">Кыргызстан жана КМШ тармактары</div>
+            </div>
+            <div class="card">
+              <div class="kpi-value" style="color:var(--green);">±0,2 Гц</div>
+              <div class="kpi-label">Кадимки четтөө</div>
+              <div class="kpi-detail">Убакыттын 95% ичинде (49,8 – 50,2 Гц)</div>
+            </div>
+            <div class="card">
+              <div class="kpi-value" style="color:var(--amber);">±0,4 Гц</div>
+              <div class="kpi-label">Эң чоң чектөө</div>
+              <div class="kpi-detail">Убакыттын 100% ичинде (49,6 – 50,4 Гц)</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+              <div>
+                <strong style="font-size:17px;">Интерактивдүү жыштык шкаласы:</strong>
+                <span id="stdFreqReadout" style="font-size:22px; font-weight:800; color:var(--green); margin-left:8px;">50.00 Гц</span>
+              </div>
+              <span class="status-pill pill-green" id="stdZoneBadge">Нормалдуу аймак (±0,2 Гц)</span>
+            </div>
+
+            <input type="range" id="sliderStdFreq" min="49.00" max="51.00" step="0.02" value="50.00" />
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-weight:700; margin:4px 0 12px;">
+              <span>49.0 Гц (Авария)</span>
+              <span>49.6 Гц</span>
+              <span style="color:var(--green);">50.0 Гц (Норма)</span>
+              <span>50.4 Гц</span>
+              <span>51.0 Гц (Авария)</span>
+            </div>
+
+            <div class="sim-canvas-wrap" style="height:125px;">
+              <canvas id="stdWaveCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: COMPARISON -->
+      <section class="slide" data-slide="3">
+        <div class="slide-header">
+          <div class="kicker">3. Тең салмактуулуктун бузулушу</div>
+          <h2>Кубаттуулук менен жыштыктын байланышы</h2>
+          <p class="subtitle">Электр энергиясын чоң көлөмдө сактоо кыйын болгондуктан, баланс бузулганда жыштык дароо өзгөрөт</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="comp-card comp-neg">
+              <div style="font-size:40px; font-weight:800; color:#dc2626;">↓ &lt; 50 Гц</div>
+              <div class="comp-title">Жетишсиздик (P<sub>г</sub> &lt; P<sub>к</sub> + ΔP)</div>
+              <ul class="bullet-list">
+                <li><span class="bullet-dot" style="background:#dc2626;"></span><span>Генераторлордун айлануусу жайлайт</span></li>
+                <li><span class="bullet-dot" style="background:#dc2626;"></span><span>Тармактагы жыштык 50 Гцтен төмөндөйт</span></li>
+                <li><span class="bullet-dot" style="background:#dc2626;"></span><span>Электр кыймылдаткычтардын ылдамдыгы азаят</span></li>
+              </ul>
+            </div>
+
+            <div class="comp-card comp-pos">
+              <div style="font-size:40px; font-weight:800; color:#1d4ed8;">↑ &gt; 50 Гц</div>
+              <div class="comp-title">Ашыкча болуу (P<sub>г</sub> &gt; P<sub>к</sub> + ΔP)</div>
+              <ul class="bullet-list">
+                <li><span class="bullet-dot" style="background:#1d4ed8;"></span><span>Генераторлордун айлануусу тездейт</span></li>
+                <li><span class="bullet-dot" style="background:#1d4ed8;"></span><span>Тармактагы жыштык 50 Гцтен жогорулайт</span></li>
+                <li><span class="bullet-dot" style="background:#1d4ed8;"></span><span>Жабдуулардын иштөө режими бузулат</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: ROTOR INERTIA LIVE SIMULATOR -->
+      <section class="slide tint-slide" data-slide="4">
+        <div class="slide-header">
+          <div class="kicker">4. Физикалык механизм • Симулятор</div>
+          <h2>Ротордун инерциясы жана айлануу ылдамдыгы</h2>
+          <p class="subtitle">Жүктөмдү өзгөртүп, генератор роторунун айлануусу менен жыштыктын байланышын байкаңыз</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <!-- Left: Spinning Rotor Canvas -->
+            <div class="card card-dark" style="display:flex; flex-direction:column; align-items:center; justify-content:space-between;">
+              <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:700; color:#93c5fd;">Генератор ротору</span>
+                <span id="rotorRpm" style="font-weight:800; color:#fbbf24; font-variant-numeric:tabular-nums;">3000 айл/мүн</span>
+              </div>
+              <div style="width:100%; height:220px; position:relative;">
+                <canvas id="rotorCanvas" style="width:100%; height:100%; display:block;"></canvas>
+              </div>
+              <div style="width:100%; display:flex; justify-content:space-between; font-size:13px; color:#cbd5e1;">
+                <span>f = p · n / 60</span>
+                <span id="rotorStatusText" style="color:#34d399; font-weight:700;">Туруктуу айлануу</span>
+              </div>
+            </div>
+
+            <!-- Right: Oscilloscope + Controls -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong style="font-size:16px;">Жыштык графиги (реалдуу убакыт)</strong>
+                  <span id="rotorFreq" class="readout-num" style="color:var(--green);">50.00 Гц</span>
+                </div>
+                <div class="sim-canvas-wrap" style="height:135px;">
+                  <canvas id="rotorScopeCanvas"></canvas>
+                </div>
+              </div>
+
+              <div style="margin-top:12px;">
+                <div class="btn-row">
+                  <button class="btn btn-danger" id="btnRotorAddLoad">Жүктөм +30 МВт</button>
+                  <button class="btn btn-primary" id="btnRotorDropLoad">Жүктөм −30 МВт</button>
+                  <button class="btn btn-success" id="btnRotorReset">50 Гцке теңдөө</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                  <span style="font-size:14px; font-weight:700; color:var(--muted);">Инерция:</span>
+                  <button class="btn active-btn" id="btnInertiaHigh">Жогорку (ГЭС/ТЭС)</button>
+                  <button class="btn" id="btnInertiaLow">Төмөнкү</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 3-STAGE FREQUENCY REGULATION SIMULATOR -->
+      <section class="slide" data-slide="5">
+        <div class="slide-header">
+          <div class="kicker">5. Башкаруу системасы • Кадам-кадам симулятор</div>
+          <h2>Жыштыкты жөнгө салуунун 3 баскычы</h2>
+          <p class="subtitle">Баскычтарды ирети менен басып, жыштыктын кантип калыбына келишин көрсөтүңүз</p>
+        </div>
+        <div class="slide-body">
+          <div class="card" style="padding:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <div class="btn-row" style="margin-top:0;">
+                <button class="btn active-btn" data-reg="0">0. Норма (50 Гц)</button>
+                <button class="btn" data-reg="1">1. Авария (Түшүү)</button>
+                <button class="btn" data-reg="2">2. Биринчилик</button>
+                <button class="btn" data-reg="3">3. Экинчилик</button>
+                <button class="btn" data-reg="4">4. Үчүнчүлүк</button>
+              </div>
+              <span id="regFreqBadge" class="status-pill pill-green">50.00 Гц</span>
+            </div>
+
+            <div class="sim-canvas-wrap" style="height:175px;">
+              <canvas id="regCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="stage-card" id="stageCard1">
+              <span class="stage-num">1-БАСКЫЧ • СЕКУНДАЛАР</span>
+              <div class="stage-title">Биринчилик жөнгө салуу</div>
+              <div class="stage-desc">Турбина жөнгө салгычы автоматтык иштеп, жыштыктын түшүүсүн токтотот.</div>
+            </div>
+            <div class="stage-card" id="stageCard2">
+              <span class="stage-num">2-БАСКЫЧ • МҮНӨТТӨР</span>
+              <div class="stage-title">Экинчилик жөнгө салуу</div>
+              <div class="stage-desc">Борбордук башкаруу жыштыкты так 50,00 Гц номиналына кайтарат.</div>
+            </div>
+            <div class="stage-card" id="stageCard3">
+              <span class="stage-num">3-БАСКЫЧ • РЕЗЕРВ</span>
+              <div class="stage-title">Үчүнчүлүк жөнгө салуу</div>
+              <div class="stage-desc">Резервдик генераторлор ишке кирип, кубаттуулук запасын толуктайт.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: EMERGENCY PROTECTION (АЖӨ / АЧР) SIMULATOR -->
+      <section class="slide tint-slide" data-slide="6">
+        <div class="slide-header">
+          <div class="kicker">6. Авариялык коргоо • АЖӨ (АЧР) симулятору</div>
+          <h2>Жыштык кескин түшкөндөгү коргоо</h2>
+          <p class="subtitle">АЖӨ күйүк жана өчүк учурда авария эмнеге алып келерин салыштырып көрсөтүңүз</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <!-- Left: Controls & Frequency -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                  <strong style="font-size:17px;">АЖӨ (АЧР) коргоосу:</strong>
+                  <button class="btn btn-success" id="btnUflsToggle">КҮЙҮК (Активдүү)</button>
+                </div>
+
+                <div class="readout-bar" style="margin-top:0; margin-bottom:14px;">
+                  <div>
+                    <div style="font-size:12px; color:var(--muted); font-weight:700;">СИСТЕМА ЖЫШТЫГЫ</div>
+                    <div class="readout-num" id="uflsFreq" style="color:var(--green);">50.00 Гц</div>
+                  </div>
+                  <span class="status-pill pill-green" id="uflsStateBadge">Тармак туруктуу</span>
+                </div>
+
+                <p id="uflsExplain" style="font-size:15px; color:var(--muted); line-height:1.45;">
+                  Чоң станция авариялык өчкөндө АЖӨ экинчи даражадагы керектөөчүлөрдү өчүрүп, системаны блэкауттан сактайт.
+                </p>
+              </div>
+
+              <div class="btn-row" style="margin-top:16px;">
+                <button class="btn btn-danger" id="btnUflsFault">Станция өчтү! (Авария)</button>
+                <button class="btn" id="btnUflsReset">Калыбына келтирүү</button>
+              </div>
+            </div>
+
+            <!-- Right: City Grid Consumers -->
+            <div class="card" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+              <strong style="font-size:16px; margin-bottom:2px;">Энергия системасындагы керектөөчүлөр</strong>
+
+              <div class="grid-node node-on" id="node1">
+                <div>
+                  <div style="font-weight:800; font-size:16px;">1-категория: Оорукана</div>
+                  <div style="font-size:13px; opacity:0.8;">Эң маанилүү объект (өчүрүлбөйт)</div>
+                </div>
+                <span class="status-pill pill-green" id="node1Status">Иштеп жатат</span>
+              </div>
+
+              <div class="grid-node node-on" id="node2">
+                <div>
+                  <div style="font-weight:800; font-size:16px;">2-категория: Өндүрүш</div>
+                  <div style="font-size:13px; opacity:0.8;">Орточо маанидеги жүктөм</div>
+                </div>
+                <span class="status-pill pill-green" id="node2Status">Иштеп жатат</span>
+              </div>
+
+              <div class="grid-node node-on" id="node3">
+                <div>
+                  <div style="font-weight:800; font-size:16px;">3-категория: Көчө жарыгы</div>
+                  <div style="font-size:13px; opacity:0.8;">Экинчи даражадагы керектөөчү</div>
+                </div>
+                <span class="status-pill pill-green" id="node3Status">Иштеп жатат</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: CLOSING -->
+      <section class="slide dark-slide" data-slide="7">
+        <div class="slide-header">
+          <div class="kicker">Жыйынтык</div>
+          <h2>Негизги корутундулар</h2>
+        </div>
+        <div class="slide-body" style="gap:16px; max-width:960px;">
+          <div class="takeaway-item">
+            <span class="takeaway-num">1</span>
+            <span>Активдүү кубаттуулуктун балансы (<strong>P<sub>г</sub> = P<sub>к</sub> + ΔP</strong>) — туруктуу 50 Гц жыштыктын башкы шарты.</span>
+          </div>
+          <div class="takeaway-item">
+            <span class="takeaway-num">2</span>
+            <span>Кубаттуулук жетишпесе ротор жайлап жыштык түшөт, ашыкча болсо тездеп жогорулайт.</span>
+          </div>
+          <div class="takeaway-item">
+            <span class="takeaway-num">3</span>
+            <span>Үч баскычтуу жөнгө салуу жана АЖӨ коргоосу энергия системасынын ишенимдүүлүгүн камсыздайт.</span>
+          </div>
+        </div>
+        <div class="cover-meta">
+          <span>Акимжанов Н.</span>
+          <button class="btn btn-primary" id="btnRestart">Башына кайтуу</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="nav-bar">
+      <div style="display:flex; gap:8px;">
+        <button class="nav-btn" id="btnPrev">← Артка</button>
+        <button class="nav-btn" id="btnNext">Алга →</button>
+      </div>
+      <div class="dots" id="dotsContainer"></div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="slide-counter" id="slideCounter">1 / 8</span>
+        <button class="nav-btn" id="btnFullscreen">Толук экран</button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentSlide = 0;
+
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnRestart = document.getElementById('btnRestart');
+      const slideCounter = document.getElementById('slideCounter');
+      const dotsContainer = document.getElementById('dotsContainer');
+
+      // Build navigation dots
+      const dots = [];
+      for (let i = 0; i < totalSlides; i++) {
+        const d = document.createElement('button');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.setAttribute('aria-label', 'Слайд ' + (i + 1));
+        d.addEventListener('click', () => goToSlide(i));
+        dotsContainer.appendChild(d);
+        dots.push(d);
+      }
+
+      function goToSlide(idx) {
+        if (idx < 0 || idx >= totalSlides) return;
+        slides[currentSlide].classList.remove('active');
+        dots[currentSlide].classList.remove('active');
+        currentSlide = idx;
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+        slideCounter.textContent = (currentSlide + 1) + ' / ' + totalSlides;
+        btnPrev.disabled = currentSlide === 0;
+        btnNext.disabled = currentSlide === totalSlides - 1;
+        resizeAllCanvases();
+        if (currentSlide === 5) drawRegChart();
+      }
+
+      btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+      btnRestart.addEventListener('click', () => goToSlide(0));
+
+      btnFullscreen.addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (e) {}
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && e.target.tagName === 'INPUT') return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(currentSlide + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToSlide(currentSlide - 1);
+        }
+      });
+
+      // Helper: crisp HiDPI canvas setup
+      function fitCanvas(canvas) {
+        if (!canvas || !canvas.parentElement) return null;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return null;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: rect.width, h: rect.height };
+      }
+
+      const coverCanvas = document.getElementById('coverWaveCanvas');
+      const stdWaveCanvas = document.getElementById('stdWaveCanvas');
+      const rotorCanvas = document.getElementById('rotorCanvas');
+      const rotorScopeCanvas = document.getElementById('rotorScopeCanvas');
+      const regCanvas = document.getElementById('regCanvas');
+
+      let canvasSizes = {};
+      function resizeAllCanvases() {
+        [
+          ['cover', coverCanvas],
+          ['std', stdWaveCanvas],
+          ['rotor', rotorCanvas],
+          ['scope', rotorScopeCanvas],
+          ['reg', regCanvas],
+        ].forEach(([key, el]) => {
+          const res = fitCanvas(el);
+          if (res) canvasSizes[key] = res;
+        });
+      }
+      window.addEventListener('resize', () => {
+        resizeAllCanvases();
+        if (currentSlide === 5) drawRegChart();
+      });
+
+      // ============================================================
+      // SLIDE 2: BALANCE SCALE SIMULATOR
+      // ============================================================
+      const sliderPg = document.getElementById('sliderPg');
+      const sliderPk = document.getElementById('sliderPk');
+      const sliderDp = document.getElementById('sliderDp');
+      const valPg = document.getElementById('valPg');
+      const valPk = document.getElementById('valPk');
+      const valDp = document.getElementById('valDp');
+      const svgPg = document.getElementById('svgPg');
+      const svgLoad = document.getElementById('svgLoad');
+      const scaleBeam = document.getElementById('scaleBeam');
+      const balDiff = document.getElementById('balDiff');
+      const balFreq = document.getElementById('balFreq');
+      const balStatus = document.getElementById('balStatus');
+
+      function updateBalanceSim() {
+        const pg = Number(sliderPg.value);
+        const pk = Number(sliderPk.value);
+        const dp = Number(sliderDp.value);
+        const totalLoad = pk + dp;
+        const diff = pg - totalLoad;
+
+        valPg.textContent = pg + ' МВт';
+        valPk.textContent = pk + ' МВт';
+        valDp.textContent = dp + ' МВт';
+        svgPg.textContent = pg + ' МВт';
+        svgLoad.textContent = totalLoad + ' МВт';
+
+        // Tilt angle clamped [-16, 16] degrees (heavier side dips down)
+        const angle = Math.max(-16, Math.min(16, -diff * 0.25));
+        scaleBeam.setAttribute('transform', 'rotate(' + angle.toFixed(1) + ', 210, 82)');
+
+        const freq = Math.max(48.0, Math.min(52.0, 50 + diff * 0.015));
+        balDiff.textContent = (diff > 0 ? '+' : '') + diff + ' МВт';
+        balFreq.textContent = freq.toFixed(2) + ' Гц';
+
+        if (Math.abs(freq - 50) <= 0.2) {
+          balFreq.style.color = 'var(--green)';
+          balStatus.className = 'status-pill pill-green';
+          balStatus.textContent = 'Тең салмактуу (Норма)';
+        } else if (freq < 49.8) {
+          balFreq.style.color = 'var(--red)';
+          balStatus.className = 'status-pill pill-red';
+          balStatus.textContent = 'Жетишсиздик — Жыштык түштү';
+        } else {
+          balFreq.style.color = 'var(--amber)';
+          balStatus.className = 'status-pill pill-amber';
+          balStatus.textContent = 'Ашыкча — Жыштык жогорулады';
+        }
+      }
+
+      [sliderPg, sliderPk, sliderDp].forEach((s) => s.addEventListener('input', updateBalanceSim));
+      document.getElementById('btnBalEqual').addEventListener('click', () => {
+        sliderPg.value = 110; sliderPk.value = 100; sliderDp.value = 10; updateBalanceSim();
+      });
+      document.getElementById('btnBalDeficit').addEventListener('click', () => {
+        sliderPg.value = 85; sliderPk.value = 120; sliderDp.value = 10; updateBalanceSim();
+      });
+      document.getElementById('btnBalSurplus').addEventListener('click', () => {
+        sliderPg.value = 150; sliderPk.value = 100; sliderDp.value = 10; updateBalanceSim();
+      });
+      updateBalanceSim();
+
+      // ============================================================
+      // SLIDE 3: STANDARD FREQUENCY SLIDER & LIVE WAVE
+      // ============================================================
+      const sliderStdFreq = document.getElementById('sliderStdFreq');
+      const stdFreqReadout = document.getElementById('stdFreqReadout');
+      const stdZoneBadge = document.getElementById('stdZoneBadge');
+      let stdFreqVal = 50.0;
+      let stdColor = '#34d399';
+
+      function updateStdFreq() {
+        stdFreqVal = Number(sliderStdFreq.value);
+        stdFreqReadout.textContent = stdFreqVal.toFixed(2) + ' Гц';
+        const dev = Math.abs(stdFreqVal - 50);
+        if (dev <= 0.201) {
+          stdColor = '#34d399';
+          stdFreqReadout.style.color = 'var(--green)';
+          stdZoneBadge.className = 'status-pill pill-green';
+          stdZoneBadge.textContent = 'Нормалдуу аймак (±0,2 Гц)';
+        } else if (dev <= 0.401) {
+          stdColor = '#fbbf24';
+          stdFreqReadout.style.color = 'var(--amber)';
+          stdZoneBadge.className = 'status-pill pill-amber';
+          stdZoneBadge.textContent = 'Чектүү аймак (±0,4 Гц)';
+        } else {
+          stdColor = '#f87171';
+          stdFreqReadout.style.color = 'var(--red)';
+          stdZoneBadge.className = 'status-pill pill-red';
+          stdZoneBadge.textContent = 'Авариялык аймак (ГОСТ бузулду)';
+        }
+      }
+      sliderStdFreq.addEventListener('input', updateStdFreq);
+      updateStdFreq();
+
+      // ============================================================
+      // SLIDE 5: ROTOR INERTIA & OSCILLOSCOPE SIMULATOR
+      // ============================================================
+      let rotorFreqVal = 50.0;
+      let rotorTargetFreq = 50.0;
+      let rotorAngle = 0;
+      let highInertia = true;
+      const scopeHistory = new Array(120).fill(50.0);
+
+      const rotorRpmEl = document.getElementById('rotorRpm');
+      const rotorFreqEl = document.getElementById('rotorFreq');
+      const rotorStatusEl = document.getElementById('rotorStatusText');
+      const btnInertiaHigh = document.getElementById('btnInertiaHigh');
+      const btnInertiaLow = document.getElementById('btnInertiaLow');
+
+      document.getElementById('btnRotorAddLoad').addEventListener('click', () => {
+        rotorTargetFreq = Math.max(48.4, rotorTargetFreq - 0.65);
+      });
+      document.getElementById('btnRotorDropLoad').addEventListener('click', () => {
+        rotorTargetFreq = Math.min(51.6, rotorTargetFreq + 0.65);
+      });
+      document.getElementById('btnRotorReset').addEventListener('click', () => {
+        rotorTargetFreq = 50.0;
+      });
+      btnInertiaHigh.addEventListener('click', () => {
+        highInertia = true;
+        btnInertiaHigh.classList.add('active-btn');
+        btnInertiaLow.classList.remove('active-btn');
+      });
+      btnInertiaLow.addEventListener('click', () => {
+        highInertia = false;
+        btnInertiaLow.classList.add('active-btn');
+        btnInertiaHigh.classList.remove('active-btn');
+      });
+
+      // ============================================================
+      // SLIDE 6: 3-STAGE REGULATION SIMULATOR
+      // ============================================================
+      let regStage = 0;
+      const regButtons = Array.from(document.querySelectorAll('[data-reg]'));
+      const regFreqBadge = document.getElementById('regFreqBadge');
+      const stageCards = [
+        null,
+        document.getElementById('stageCard1'),
+        document.getElementById('stageCard2'),
+        document.getElementById('stageCard3'),
+      ];
+
+      function setRegStage(stage) {
+        regStage = stage;
+        regButtons.forEach((b) => {
+          b.classList.toggle('active-btn', Number(b.getAttribute('data-reg')) === stage);
+        });
+        [1, 2, 3].forEach((i) => {
+          stageCards[i].classList.toggle('active-stage', (stage === 2 && i === 1) || (stage === 3 && i === 2) || (stage === 4 && i === 3));
+        });
+
+        if (stage === 0) {
+          regFreqBadge.className = 'status-pill pill-green';
+          regFreqBadge.textContent = '50.00 Гц • Нормалдуу режим';
+        } else if (stage === 1) {
+          regFreqBadge.className = 'status-pill pill-red';
+          regFreqBadge.textContent = '49.55 Гц • Жүктөм кескин өстү';
+        } else if (stage === 2) {
+          regFreqBadge.className = 'status-pill pill-amber';
+          regFreqBadge.textContent = '49.85 Гц • Биринчилик кармап калды';
+        } else if (stage === 3) {
+          regFreqBadge.className = 'status-pill pill-green';
+          regFreqBadge.textContent = '50.00 Гц • Экинчилик калыбына келтирди';
+        } else {
+          regFreqBadge.className = 'status-pill pill-green';
+          regFreqBadge.textContent = '50.00 Гц • Резерв толукталды';
+        }
+        drawRegChart();
+      }
+
+      regButtons.forEach((b) => {
+        b.addEventListener('click', () => setRegStage(Number(b.getAttribute('data-reg'))));
+      });
+
+      function drawRegChart() {
+        const s = canvasSizes.reg || fitCanvas(regCanvas);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        ctx.clearRect(0, 0, w, h);
+
+        // Background grid & 50 Hz dashed line
+        const y50 = h * 0.28;
+        const y495 = h * 0.80;
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(46, y50);
+        ctx.lineTo(w - 16, y50);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('50.0 Гц', 6, y50 + 4);
+        ctx.fillText('49.5 Гц', 6, y495 + 4);
+
+        // Map frequency to y
+        const fy = (f) => y50 + ((50.0 - f) / 0.5) * (y495 - y50);
+
+        // Curve points for stages 0..4
+        const pts = [
+          { x: 0.08, f: 50.0 },
+          { x: 0.22, f: 50.0 },
+        ];
+        if (regStage >= 1) {
+          pts.push({ x: 0.30, f: 49.55 });
+        }
+        if (regStage >= 2) {
+          pts.push({ x: 0.44, f: 49.85 });
+          pts.push({ x: 0.56, f: 49.85 });
+        }
+        if (regStage >= 3) {
+          pts.push({ x: 0.74, f: 50.0 });
+        }
+        if (regStage >= 4) {
+          pts.push({ x: 0.94, f: 50.0 });
+        }
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const px = 46 + p.x * (w - 64);
+          const py = fy(p.f);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Highlight dots
+        pts.forEach((p, idx) => {
+          if (idx === 0) return;
+          const px = 46 + p.x * (w - 64);
+          const py = fy(p.f);
+          ctx.fillStyle = p.f < 49.7 ? '#f87171' : (p.f < 49.95 ? '#fbbf24' : '#34d399');
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // ============================================================
+      // SLIDE 7: АЖӨ (АЧР) EMERGENCY SIMULATOR
+      // ============================================================
+      let uflsEnabled = true;
+      let uflsTimer = null;
+      let uflsFreqVal = 50.0;
+
+      const btnUflsToggle = document.getElementById('btnUflsToggle');
+      const btnUflsFault = document.getElementById('btnUflsFault');
+      const btnUflsReset = document.getElementById('btnUflsReset');
+      const uflsFreqEl = document.getElementById('uflsFreq');
+      const uflsStateBadge = document.getElementById('uflsStateBadge');
+      const uflsExplain = document.getElementById('uflsExplain');
+      const nodeEls = [null, document.getElementById('node1'), document.getElementById('node2'), document.getElementById('node3')];
+      const nodeStatusEls = [null, document.getElementById('node1Status'), document.getElementById('node2Status'), document.getElementById('node3Status')];
+
+      function setNodeState(idx, state) {
+        const el = nodeEls[idx];
+        const st = nodeStatusEls[idx];
+        if (state === 'on') {
+          el.className = 'grid-node node-on';
+          st.className = 'status-pill pill-green';
+          st.textContent = 'Иштеп жатат';
+        } else if (state === 'shed') {
+          el.className = 'grid-node node-shed';
+          st.className = 'status-pill pill-amber';
+          st.textContent = 'АЖӨ өчүрдү';
+        } else {
+          el.className = 'grid-node node-dead';
+          st.className = 'status-pill pill-red';
+          st.textContent = 'Блэкаут!';
+        }
+      }
+
+      function resetUfls() {
+        if (uflsTimer) {
+          clearInterval(uflsTimer);
+          uflsTimer = null;
+        }
+        uflsFreqVal = 50.0;
+        uflsFreqEl.textContent = '50.00 Гц';
+        uflsFreqEl.style.color = 'var(--green)';
+        uflsStateBadge.className = 'status-pill pill-green';
+        uflsStateBadge.textContent = 'Тармак туруктуу';
+        uflsExplain.textContent = 'Чоң станция авариялык өчкөндө АЖӨ экинчи даражадагы керектөөчүлөрдү өчүрүп, системаны блэкауттан сактайт.';
+        setNodeState(1, 'on');
+        setNodeState(2, 'on');
+        setNodeState(3, 'on');
+      }
+
+      btnUflsToggle.addEventListener('click', () => {
+        uflsEnabled = !uflsEnabled;
+        if (uflsEnabled) {
+          btnUflsToggle.className = 'btn btn-success';
+          btnUflsToggle.textContent = 'КҮЙҮК (Активдүү)';
+        } else {
+          btnUflsToggle.className = 'btn btn-danger';
+          btnUflsToggle.textContent = 'ӨЧҮК (Коргоо жок)';
+        }
+        resetUfls();
+      });
+
+      btnUflsReset.addEventListener('click', resetUfls);
+
+      btnUflsFault.addEventListener('click', () => {
+        resetUfls();
+        let step = 0;
+        uflsStateBadge.className = 'status-pill pill-red';
+        uflsStateBadge.textContent = 'Авария: кубаттуулук жетишпейт!';
+        uflsTimer = setInterval(() => {
+          step++;
+          if (uflsEnabled) {
+            if (step <= 6) {
+              uflsFreqVal -= 0.16;
+            } else if (step === 7) {
+              setNodeState(3, 'shed');
+              uflsExplain.textContent = 'АЖӨ иштеди: 3-категориядагы (көчө жарыгы) жүктөм өчүрүлдү.';
+              uflsFreqVal += 0.25;
+            } else if (step === 10) {
+              setNodeState(2, 'shed');
+              uflsExplain.textContent = 'АЖӨ 2-категорияны да убактылуу өчүрдү — Оорукана жана энергосистема сакталды!';
+              uflsFreqVal += 0.45;
+            } else if (step > 10 && uflsFreqVal < 50.0) {
+              uflsFreqVal = Math.min(50.0, uflsFreqVal + 0.12);
+            } else if (step >= 16) {
+              uflsFreqVal = 50.0;
+              uflsFreqEl.style.color = 'var(--green)';
+              uflsStateBadge.className = 'status-pill pill-green';
+              uflsStateBadge.textContent = 'Система сакталды (50 Гц)';
+              clearInterval(uflsTimer);
+              uflsTimer = null;
+            }
+          } else {
+            uflsFreqVal = Math.max(46.0, uflsFreqVal - 0.28);
+            if (uflsFreqVal <= 47.0) {
+              setNodeState(1, 'dead');
+              setNodeState(2, 'dead');
+              setNodeState(3, 'dead');
+              uflsFreqEl.textContent = '0.00 Гц';
+              uflsFreqEl.style.color = 'var(--red)';
+              uflsStateBadge.className = 'status-pill pill-red';
+              uflsStateBadge.textContent = 'Жыштык лавинасы — БЛЭКАУТ!';
+              uflsExplain.textContent = 'АЖӨ өчүк болгондуктан жыштык лавинасы болуп, бүтүндөй энергия системасы өчүп калды.';
+              clearInterval(uflsTimer);
+              uflsTimer = null;
+              return;
+            }
+          }
+          uflsFreqEl.textContent = uflsFreqVal.toFixed(2) + ' Гц';
+          uflsFreqEl.style.color = uflsFreqVal < 49.6 ? 'var(--red)' : (uflsFreqVal < 49.8 ? 'var(--amber)' : 'var(--green)');
+        }, 180);
+      });
+
+      // ============================================================
+      // MAIN ANIMATION LOOP (Cover Wave, Std Wave, Rotor & Scope)
+      // ============================================================
+      let phase = 0;
+      let frameCount = 0;
+
+      function animate() {
+        phase += 0.04;
+        frameCount++;
+
+        // 1. Cover animated background sine waves
+        if (currentSlide === 0 && canvasSizes.cover) {
+          const { ctx, w, h } = canvasSizes.cover;
+          ctx.clearRect(0, 0, w, h);
+          for (let layer = 0; layer < 3; layer++) {
+            ctx.beginPath();
+            ctx.strokeStyle = layer === 0 ? 'rgba(59,130,246,0.55)' : (layer === 1 ? 'rgba(251,191,36,0.35)' : 'rgba(56,189,248,0.28)');
+            ctx.lineWidth = layer === 0 ? 3 : 2;
+            const amp = 26 + layer * 14;
+            const yBase = h * (0.58 + layer * 0.08);
+            for (let x = 0; x <= w; x += 6) {
+              const y = yBase + Math.sin(x * 0.012 + phase * (1 + layer * 0.3) + layer) * amp;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // 2. Slide 3 live AC wave
+        if (currentSlide === 2 && canvasSizes.std) {
+          const { ctx, w, h } = canvasSizes.std;
+          ctx.clearRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, h / 2);
+          ctx.lineTo(w, h / 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.strokeStyle = stdColor;
+          ctx.lineWidth = 3;
+          const cycles = 4 + (stdFreqVal - 50) * 3.5;
+          for (let x = 0; x <= w; x += 3) {
+            const t = (x / w) * Math.PI * 2 * cycles;
+            const y = h / 2 + Math.sin(t - phase * (stdFreqVal / 35)) * (h * 0.34);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        // 3. Slide 5 Rotor + Scope
+        if (currentSlide === 4) {
+          const rate = highInertia ? 0.018 : 0.09;
+          rotorFreqVal += (rotorTargetFreq - rotorFreqVal) * rate;
+          const rpm = Math.round(rotorFreqVal * 60);
+          rotorRpmEl.textContent = rpm + ' айл/мүн';
+          rotorFreqEl.textContent = rotorFreqVal.toFixed(2) + ' Гц';
+
+          if (Math.abs(rotorFreqVal - 50) <= 0.2) {
+            rotorFreqEl.style.color = 'var(--green)';
+            rotorStatusEl.style.color = '#34d399';
+            rotorStatusEl.textContent = 'Туруктуу айлануу';
+          } else if (rotorFreqVal < 49.8) {
+            rotorFreqEl.style.color = 'var(--red)';
+            rotorStatusEl.style.color = '#f87171';
+            rotorStatusEl.textContent = 'Ротор жайлады (Жетишсиздик)';
+          } else {
+            rotorFreqEl.style.color = 'var(--amber)';
+            rotorStatusEl.style.color = '#fbbf24';
+            rotorStatusEl.textContent = 'Ротор тездеди (Ашыкча)';
+          }
+
+          // Angular speed proportional to frequency
+          const spinSpeed = 0.05 + (rotorFreqVal - 48.0) * 0.045;
+          rotorAngle += spinSpeed;
+
+          if (canvasSizes.rotor) {
+            const { ctx, w, h } = canvasSizes.rotor;
+            ctx.clearRect(0, 0, w, h);
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = Math.min(w, h) * 0.38;
+
+            // Outer stator ring
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Rotating rotor body
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotorAngle);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Copper poles (6)
+            for (let i = 0; i < 6; i++) {
+              ctx.save();
+              ctx.rotate((i * Math.PI) / 3);
+              ctx.fillStyle = i % 2 === 0 ? '#d97706' : '#2563eb';
+              ctx.fillRect(-10, -r + 6, 20, r * 0.48);
+              ctx.restore();
+            }
+
+            // Center shaft
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          if (frameCount % 3 === 0) {
+            scopeHistory.push(rotorFreqVal);
+            if (scopeHistory.length > 120) scopeHistory.shift();
+          }
+
+          if (canvasSizes.scope) {
+            const { ctx, w, h } = canvasSizes.scope;
+            ctx.clearRect(0, 0, w, h);
+            const y50 = h / 2;
+            ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(0, y50);
+            ctx.lineTo(w, y50);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            scopeHistory.forEach((f, i) => {
+              const x = (i / (scopeHistory.length - 1)) * w;
+              const y = y50 - (f - 50.0) * (h * 0.26);
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // Initialize
+      resizeAllCanvases();
+      goToSlide(0);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
